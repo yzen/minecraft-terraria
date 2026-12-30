@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BP = ROOT / "behavior_pack"
 RP = ROOT / "resource_pack"
+NS = "terraria"
 
 UUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -287,12 +288,126 @@ def check_items(lang: dict[str, str]) -> None:
     print(f"Checked {count} items")
 
 
+def entity_ids() -> set[str]:
+    ids: set[str] = set()
+    folder = BP / "entities"
+    if not folder.is_dir():
+        return ids
+    for path in sorted(folder.glob("*.json")):
+        data = dict_of(load_json(path))
+        entity = dict_of(data.get("minecraft:entity"))
+        ident = dict_of(entity.get("description")).get("identifier")
+        if ident:
+            ids.add(ident)
+    return ids
+
+
+def custom_item_ids() -> set[str]:
+    ids: set[str] = set()
+    folder = BP / "items"
+    if not folder.is_dir():
+        return ids
+    for path in sorted(folder.glob("*.json")):
+        data = dict_of(load_json(path))
+        item = dict_of(data.get("minecraft:item"))
+        ident = dict_of(item.get("description")).get("identifier")
+        if ident:
+            ids.add(ident)
+    return ids
+
+
+def check_references() -> None:
+    entities = entity_ids()
+    items = custom_item_ids()
+
+    # Spawn rules must point at a known entity.
+    folder = BP / "spawn_rules"
+    if folder.is_dir():
+        for path in sorted(folder.glob("*.json")):
+            data = dict_of(load_json(path))
+            desc = dict_of(dict_of(data.get("minecraft:spawn_rules")).get("description"))
+            ident = desc.get("identifier")
+            if not ident:
+                err(f"{rel(path)}: description.identifier is missing")
+            elif ident not in entities:
+                err(f"{rel(path)}: spawn rule for unknown entity {ident}")
+
+    # Entity loot tables must exist, and custom drops must be defined items.
+    folder = BP / "entities"
+    if folder.is_dir():
+        for path in sorted(folder.glob("*.json")):
+            data = dict_of(load_json(path))
+            entity = dict_of(data.get("minecraft:entity"))
+            comps = dict_of(entity.get("components"))
+            loot = dict_of(comps.get("minecraft:loot")).get("table")
+            if not loot:
+                continue
+            if not (BP / loot).is_file():
+                err(f"{rel(path)}: loot table not found: {loot}")
+                continue
+            table = dict_of(load_json(BP / loot))
+            for pool in list_of(table.get("pools")):
+                for entry in list_of(dict_of(pool).get("entries")):
+                    name = dict_of(entry).get("name")
+                    if isinstance(name, str) and name.startswith(f"{NS}:") and name not in items:
+                        err(f"{loot}: unknown custom item {name}")
+
+    # Recipes must only use defined custom items.
+    folder = BP / "recipes"
+    if folder.is_dir():
+        for path in sorted(folder.glob("*.json")):
+            data = dict_of(load_json(path))
+            body = None
+            for key in (
+                "minecraft:recipe_shapeless",
+                "minecraft:recipe_shaped",
+                "minecraft:recipe_furnace",
+            ):
+                if key in data:
+                    body = dict_of(data.get(key))
+                    break
+            if body is None:
+                err(f"{rel(path)}: no supported recipe type")
+                continue
+            if not dict_of(body.get("description")).get("identifier"):
+                err(f"{rel(path)}: description.identifier is missing")
+            refs = []
+            result = body.get("result")
+            if isinstance(result, dict):
+                refs.append(result.get("item"))
+            elif isinstance(result, list):
+                refs.extend(dict_of(r).get("item") for r in result)
+            for ing in list_of(body.get("ingredients")):
+                refs.append(dict_of(ing).get("item"))
+            for val in dict_of(body.get("key")).values():
+                if isinstance(val, dict):
+                    refs.append(val.get("item"))
+            for output in list_of(body.get("output")):
+                refs.append(dict_of(output).get("item"))
+            for ref in refs:
+                if isinstance(ref, str) and ref.startswith(f"{NS}:") and ref not in items:
+                    err(f"{rel(path)}: unknown custom item {ref}")
+
+    # Sounds and client entities must point at known entities.
+    sounds = dict_of(load_json(RP / "sounds.json"))
+    sound_entities = dict_of(dict_of(sounds.get("entity_sounds")).get("entities"))
+    for ident in sound_entities:
+        if ident not in entities:
+            err(f"resource_pack/sounds.json: sound entry for unknown entity {ident}")
+    for ident in sorted(client_entity_descriptions()):
+        if ident not in entities:
+            err(f"client entity {ident} has no behavior entity")
+
+    print(f"Checked references for {len(entities)} entities ({len(items)} custom items)")
+
+
 def main() -> int:
     check_all_json()
     check_manifests()
     lang = load_lang()
     check_entities(lang)
     check_items(lang)
+    check_references()
 
     if errors:
         print(f"\nFAILED: {len(errors)} error(s)")

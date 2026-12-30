@@ -2,3 +2,9 @@
 ## Entity names: entity.terraria:<mob>.name
 ## Spawn eggs:   item.spawn_egg.entity.terraria:<mob>.name
 ## Item names:   item.terraria:<item>.name
+
+entity.terraria:blue_slime.name=Blue Slime
+item.spawn_egg.entity.terraria:blue_slime.name=Blue Slime Spawn Egg
+entity.terraria:green_slime.name=Green Slime
+item.spawn_egg.entity.terraria:green_slime.name=Green Slime Spawn Egg
+item.terraria:gel.name=Gel

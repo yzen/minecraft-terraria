@@ -1,0 +1,42 @@
+{
+  "format_version": "1.20.0",
+  "minecraft:spawn_rules": {
+    "description": {
+      "identifier": "terraria:green_slime",
+      "population_control": "monster"
+    },
+    "conditions": [
+      {
+        "minecraft:spawns_on_surface": {},
+        "minecraft:brightness_filter": {
+          "min": 0,
+          "max": 15,
+          "adjust_for_weather": false
+        },
+        "minecraft:weight": { "default": 20 },
+        "minecraft:herd": { "min_size": 1, "max_size": 2 },
+        "minecraft:biome_filter": {
+          "test": "has_biome_tag",
+          "operator": "==",
+          "value": "overworld"
+        },
+        "minecraft:spawns_on_block_filter": [
+          "minecraft:grass_block",
+          "minecraft:dirt",
+          "minecraft:podzol",
+          "minecraft:coarse_dirt",
+          "minecraft:moss_block",
+          "minecraft:mud",
+          "minecraft:clay",
+          "minecraft:mycelium",
+          "minecraft:rooted_dirt",
+          "minecraft:sand",
+          "minecraft:red_sand",
+          "minecraft:gravel",
+          "minecraft:stone"
+        ],
+        "minecraft:distance_filter": { "min": 24 }
+      }
+    ]
+  }
+}

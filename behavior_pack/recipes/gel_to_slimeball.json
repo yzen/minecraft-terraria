@@ -1,0 +1,16 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "terraria:gel_to_slimeball"
+    },
+    "tags": ["crafting_table"],
+    "ingredients": [
+      { "item": "terraria:gel", "count": 4 }
+    ],
+    "result": {
+      "item": "minecraft:slime_ball",
+      "count": 1
+    }
+  }
+}

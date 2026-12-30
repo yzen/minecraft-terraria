@@ -6,24 +6,33 @@ Built for iOS (Bedrock Edition) and all other Bedrock platforms. Every push buil
 
 ## Status
 
-Milestone **M0** (scaffold and CI) is complete. The mobs, items, and recipes arrive in milestones. See [PLAN.md](PLAN.md) for the full roadmap.
+- **M0** (scaffold and CI): complete.
+- **M1** (slime family): complete. Blue Slime, Green Slime, Gel, and both Gel recipes.
 
-## Planned v1.0 Mobs
+See [PLAN.md](PLAN.md) for the full roadmap and [docs/art-style.md](docs/art-style.md) for the visual style.
 
-| Mob | Type | Spawn (Minecraft) | Drops |
-|-----|------|-------------------|-------|
-| Blue Slime | Hopper | Overworld surface, any light | Gel |
-| Green Slime | Hopper | Overworld surface, any light | Gel |
-| Demon Eye | Flyer | Overworld surface, night | Lens, Black Lens |
-| Cave Bat | Flyer | Underground, darkness | Depth Meter |
-| Antlion | Shooter | Desert, on sand | Antlion Mandible |
-| Hornet | Flyer and shooter | Jungle, underground | Stinger |
-| Eater of Souls | Flyer | Swamp and dark forest, darkness | Rotten Chunk |
-| Crimera | Flyer | Nether crimson forest | Vertebra |
+## Mobs (v1.0)
+
+| Mob | Status | Type | Spawn (Minecraft) | Drops |
+|-----|--------|------|-------------------|-------|
+| [Blue Slime](docs/blue-slime.md) | Done | Hopper | Overworld surface, any light; underground in the dark | Gel, Slimeball |
+| [Green Slime](docs/green-slime.md) | Done | Hopper | Overworld surface, any light | Gel, Slimeball |
+| Demon Eye | Planned | Flyer | Overworld surface, night | Lens, Black Lens |
+| Cave Bat | Planned | Flyer | Underground, darkness | Depth Meter |
+| Antlion | Planned | Shooter | Desert, on sand | Antlion Mandible |
+| Hornet | Planned | Flyer and shooter | Jungle, underground | Stinger |
+| Eater of Souls | Planned | Flyer | Swamp and dark forest, darkness | Rotten Chunk |
+| Crimera | Planned | Flyer | Nether crimson forest | Vertebra |
+
+## Items
+
+| Item | Source | Use |
+|------|--------|-----|
+| Gel (`terraria:gel`) | Blue Slime, Green Slime | 1 Gel + 1 Stick → 4 Torches; 4 Gel → 1 Slimeball |
 
 ## Installation (iOS)
 
-1. Open the [Actions](../../actions) tab and select the latest **Dev Build** run.
+1. Open the [Actions](../../actions) tab and select the latest **Dev Build** run for your branch.
 2. Download the `terraria-mobs-dev` artifact.
 3. Open the downloaded zip in the Files app and unzip it.
 4. Tap `terraria-mobs-dev.mcaddon` and open it with Minecraft.
@@ -42,16 +51,13 @@ Every push to any branch runs `.github/workflows/dev-build.yml`:
 
 Tags like `v1.0.0` run `.github/workflows/release.yml` and create a GitHub Release.
 
-Local validation:
+Local commands:
 
 ```
-python3 scripts/validate.py
-```
-
-Pack icons are generated with:
-
-```
-python3 tools/gen_pack_icon.py
+python3 scripts/validate.py      # validate packs
+python3 tools/gen_pack_icon.py   # regenerate pack icons
+python3 tools/gen_slime.py       # regenerate slime geometry + textures
+python3 tools/gen_items.py       # regenerate item icons
 ```
 
 ## Layout
@@ -62,7 +68,7 @@ python3 tools/gen_pack_icon.py
 | `resource_pack/` | Client entities, models, textures, animations, sounds, lang |
 | `scripts/validate.py` | Pack validation (CI and local) |
 | `tools/` | Python asset generators (stdlib only) |
-| `docs/` | One doc per mob (arrives with M1) |
+| `docs/` | Art style guide and one doc per mob |
 | `PLAN.md` | Roadmap, mob roster, stat mapping, risks |
 
 ## License

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:green_slime",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/entity/green_slime"
+      },
+      "geometry": {
+        "default": "geometry.green_slime"
+      },
+      "animations": {
+        "squash": "animation.green_slime.squash"
+      },
+      "scripts": {
+        "animate": ["squash"]
+      },
+      "render_controllers": ["controller.render.green_slime"],
+      "spawn_egg": {
+        "base_color": "#2F9842",
+        "overlay_color": "#57CB6C"
+      }
+    }
+  }
+}

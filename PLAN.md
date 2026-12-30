@@ -251,12 +251,12 @@ All mobs must use custom geometry and textures. Do not reskin vanilla mob files.
   `behavior.nearest_attackable_target`, plus `slime_aggressive` and `slime_calm` component groups).
   Reference: `behavior_pack/entities/slime.json` in `Mojang/bedrock-samples`.
 - Geometry: stepped dome that matches the Terraria slime sprite: wide flat base, stepped shoulders,
-  narrow flat top (3 stacked cubes), plus a smaller opaque inner core cube.
+  narrow flat top (3 stacked cubes in one root bone). No inner core cube.
 - Texture: exact sprite palette (Blue: `#0A1C42`, `#143884`, `#1A49AC`, `#205AD4`, `#4074E2`).
   Highlight patch at the upper right, shadow at the lower left and base corners, 1 px outline.
   No eyes or mouth (the Terraria slime sprite has none).
-- Outer shell uses an `entity_alphablend` material with alpha ≈ 0.85 (jelly look). Inner core is
-  opaque and darker.
+- The dome uses an `entity_alphablend` material with alpha ≈ 0.85 (jelly look). The outline pixels
+  stay opaque.
 - Risk fallback: if alpha sorting looks wrong on iOS, make the shell opaque with the same shading.
 - Animations: squash on jump and landing, idle wobble. Scale 1.0 (Blue) and 0.85 (Green).
 - Collision: 0.7 × 0.7 (Blue), 0.6 × 0.6 (Green).
