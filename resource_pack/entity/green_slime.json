@@ -4,7 +4,7 @@
     "description": {
       "identifier": "terraria:green_slime",
       "materials": {
-        "default": "entity_alphablend"
+        "default": "entity"
       },
       "textures": {
         "default": "textures/entity/green_slime"

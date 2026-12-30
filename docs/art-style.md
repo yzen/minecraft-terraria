@@ -29,6 +29,9 @@ Terraria sprites use 2x2 pixel blocks. The logical sprite grid is half the PNG s
 
 ### Slimes
 
+The slime sprite is fully opaque. Use the opaque `entity` material and opaque pixels. A translucent
+variant (`entity_alphablend`, body alpha 0.85) is optional and needs an iOS depth-sorting check.
+
 | Color | Blue Slime | Green Slime |
 |---|---|---|
 | Outline | `#0A1C42` | `#123A19` |

@@ -255,9 +255,9 @@ All mobs must use custom geometry and textures. Do not reskin vanilla mob files.
 - Texture: exact sprite palette (Blue: `#0A1C42`, `#143884`, `#1A49AC`, `#205AD4`, `#4074E2`).
   Highlight patch at the upper right, shadow at the lower left and base corners, 1 px outline.
   No eyes or mouth (the Terraria slime sprite has none).
-- The dome uses an `entity_alphablend` material with alpha ≈ 0.85 (jelly look). The outline pixels
-  stay opaque.
-- Risk fallback: if alpha sorting looks wrong on iOS, make the shell opaque with the same shading.
+- The dome uses the opaque `entity` material, like the fully opaque Terraria slime sprite.
+  Optional translucent variant: `entity_alphablend` with body alpha 0.85, outline opaque
+  (one-line toggle in `tools/gen_slime.py`). Use it only after an iOS check for depth-sorting artifacts.
 - Animations: squash on jump and landing, idle wobble. Scale 1.0 (Blue) and 0.85 (Green).
 - Collision: 0.7 × 0.7 (Blue), 0.6 × 0.6 (Green).
 

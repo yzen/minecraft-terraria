@@ -48,7 +48,9 @@ TIERS = [
 ]
 
 TEX_W, TEX_H = 64, 64
-BODY_ALPHA = 217  # ~0.85 alpha for the jelly body; the outline stays opaque.
+# The Terraria slime sprite is fully opaque, so the model uses opaque pixels and the
+# "entity" material. Set this to 217 and use "entity_alphablend" for a translucent variant.
+BODY_ALPHA = 255
 
 
 def check_sprite() -> None:
