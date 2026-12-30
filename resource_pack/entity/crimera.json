@@ -1,0 +1,26 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:crimera",
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/entity/crimera" },
+      "geometry": { "default": "geometry.crimera" },
+      "animations": {
+        "bob": "animation.crimera.bob",
+        "lunge": "animation.crimera.lunge"
+      },
+      "scripts": {
+        "animate": [
+          "bob",
+          { "lunge": "query.has_target" }
+        ]
+      },
+      "render_controllers": ["controller.render.crimera"],
+      "spawn_egg": {
+        "base_color": "#8A372B",
+        "overlay_color": "#A94F4A"
+      }
+    }
+  }
+}

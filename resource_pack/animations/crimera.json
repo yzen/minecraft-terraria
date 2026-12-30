@@ -1,0 +1,36 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.crimera.bob": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [-4, 0, -5],
+            "0.6": [4, 0, 5],
+            "1.2": [-4, 0, -5]
+          },
+          "position": {
+            "0.0": [0, 0, 0],
+            "0.6": [0, 1.2, 0],
+            "1.2": [0, 0, 0]
+          }
+        }
+      }
+    },
+    "animation.crimera.lunge": {
+      "loop": true,
+      "animation_length": 0.45,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [-10, 0, 0],
+            "0.225": [5, 0, 0],
+            "0.45": [-10, 0, 0]
+          }
+        }
+      }
+    }
+  }
+}

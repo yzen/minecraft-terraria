@@ -25,6 +25,17 @@ Terraria sprite, translated into Minecraft's blocky 3D style.
 Terraria sprites use 2x2 pixel blocks. The logical sprite grid is half the PNG size
 (for example, Blue Slime 32x22 px = 16x11 logical pixels).
 
+## Model patterns
+
+- **Slimes (Blue, Green, King Slime):** three stacked cubes form the stepped dome. Opaque `entity` material.
+- **Procedural box mobs (Demon Eye, Servant of Cthulhu, Cave Bat, Hornet):** several boxes with
+  hand-painted faces from the sprite palette. Opaque `entity` material.
+- **Cutout slab mobs (Eater of Souls, Crimera, Antlion, Eye of Cthulhu):** one box whose front face
+  is the logical sprite grid (transparent outside the silhouette) and whose back face is the mirrored
+  sprite. Sides, top, and bottom are shaded from the sprite rows. `entity_alphatest` material.
+- **Bosses:** King Slime uses the slime dome rig at 4x scale with a gold crown; Eye of Cthulhu uses
+  the cutout slab with two textures (phase 1 and phase 2).
+
 ## Reference palettes (sampled 2026-12-30)
 
 ### Slimes

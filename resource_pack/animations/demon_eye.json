@@ -1,0 +1,44 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.demon_eye.bob": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [0, 0, 0],
+            "0.8": [0, 1.2, 0],
+            "1.6": [0, 0, 0]
+          }
+        }
+      }
+    },
+    "animation.demon_eye.tail": {
+      "loop": true,
+      "animation_length": 0.9,
+      "bones": {
+        "tail": {
+          "rotation": {
+            "0.0": [0, 0, -12],
+            "0.45": [0, 0, 12],
+            "0.9": [0, 0, -12]
+          }
+        }
+      }
+    },
+    "animation.demon_eye.lunge": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [-10, 0, 0],
+            "0.25": [6, 0, 0],
+            "0.5": [-10, 0, 0]
+          }
+        }
+      }
+    }
+  }
+}

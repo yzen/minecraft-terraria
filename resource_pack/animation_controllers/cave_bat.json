@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.cave_bat.general": {
+      "initial_state": "default",
+      "states": {
+        "default": { "transitions": [] }
+      }
+    }
+  }
+}

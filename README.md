@@ -8,6 +8,7 @@ Built for iOS (Bedrock Edition) and all other Bedrock platforms. Every push buil
 
 - **M0** (scaffold and CI): complete.
 - **M1** (slime family): complete. Blue Slime, Green Slime, Gel, and both Gel recipes.
+- **M2** (night and dark-biome flyers): complete. Demon Eye, Cave Bat, Eater of Souls, Crimera, and their drops.
 
 See [PLAN.md](PLAN.md) for the full roadmap and [docs/art-style.md](docs/art-style.md) for the visual style.
 
@@ -17,18 +18,24 @@ See [PLAN.md](PLAN.md) for the full roadmap and [docs/art-style.md](docs/art-sty
 |-----|--------|------|-------------------|-------|
 | [Blue Slime](docs/blue-slime.md) | Done | Hopper | Overworld surface, any light; underground in the dark | Gel, Slimeball |
 | [Green Slime](docs/green-slime.md) | Done | Hopper | Overworld surface, any light | Gel, Slimeball |
-| Demon Eye | Planned | Flyer | Overworld surface, night | Lens, Black Lens |
-| Cave Bat | Planned | Flyer | Underground, darkness | Depth Meter |
+| [Demon Eye](docs/demon-eye.md) | Done | Flyer | Overworld surface, night | Lens, Black Lens |
+| [Cave Bat](docs/cave-bat.md) | Done | Flyer | Underground, darkness | Depth Meter |
+| [Eater of Souls](docs/eater-of-souls.md) | Done | Flyer | Swamp and dark forest, darkness | Rotten Chunk |
+| [Crimera](docs/crimera.md) | Done | Flyer | Nether crimson forest, crimson nylium | Vertebra |
 | Antlion | Planned | Shooter | Desert, on sand | Antlion Mandible |
 | Hornet | Planned | Flyer and shooter | Jungle, underground | Stinger |
-| Eater of Souls | Planned | Flyer | Swamp and dark forest, darkness | Rotten Chunk |
-| Crimera | Planned | Flyer | Nether crimson forest | Vertebra |
 
 ## Items
 
 | Item | Source | Use |
 |------|--------|-----|
 | Gel (`terraria:gel`) | Blue Slime, Green Slime | 1 Gel + 1 Stick → 4 Torches; 4 Gel → 1 Slimeball |
+| Lens (`terraria:lens`) | Demon Eye | 6 Lens → 1 Suspicious Looking Eye |
+| Black Lens (`terraria:black_lens`) | Demon Eye | Rare collectible; boss recipe in M4 |
+| Depth Meter (`terraria:depth_meter`) | Cave Bat | Collectible; accessory use is backlog |
+| Rotten Chunk (`terraria:rotten_chunk`) | Eater of Souls | 1 Rotten Chunk → 1 Leather |
+| Vertebra (`terraria:vertebra`) | Crimera | 2 Vertebra → 1 Bone |
+| Suspicious Looking Eye (`terraria:suspicious_looking_eye`) | Crafted | Trophy in M2; Eye of Cthulhu summon item in M4 |
 
 ## Installation (iOS)
 
@@ -44,21 +51,25 @@ Tagged releases attach `terraria-mobs-vX.Y.Z.mcaddon` to [Releases](../../releas
 
 Every push to any branch runs `.github/workflows/dev-build.yml`:
 
-1. `python3 scripts/validate.py` checks JSON, manifest UUID links, textures, icons, and lang entries.
-2. Manifest versions are set to `[1, 0, commit count]` for the artifact.
-3. The packs are zipped into `terraria-mobs-bp.mcpack` and `terraria-mobs-rp.mcpack`, then bundled into `terraria-mobs-dev.mcaddon`.
-4. The `.mcaddon` is uploaded as an artifact with 7-day retention.
+1. `python3 tools/gen_all.py` regenerates all assets, and the workflow fails if the committed files differ.
+2. `python3 scripts/validate.py` runs the full pack verification (see below).
+3. Manifest versions are set to `[1, 0, commit count]` for the artifact.
+4. The packs are zipped into `terraria-mobs-bp.mcpack` and `terraria-mobs-rp.mcpack`, then bundled into `terraria-mobs-dev.mcaddon`.
+5. The `.mcaddon` is uploaded as an artifact with 7-day retention.
 
 Tags like `v1.0.0` run `.github/workflows/release.yml` and create a GitHub Release.
 
 Local commands:
 
 ```
-python3 scripts/validate.py      # validate packs
-python3 tools/gen_pack_icon.py   # regenerate pack icons
-python3 tools/gen_slime.py       # regenerate slime geometry + textures
-python3 tools/gen_items.py       # regenerate item icons
+python3 tools/gen_all.py         # regenerate every asset (pack icons, mobs, items)
+python3 scripts/validate.py      # full pack verification
 ```
+
+The validator checks JSON syntax, manifests and UUID links, geometry UV bounds and overlaps,
+bone links, animation bones and scale arrays, client/behavior entity links, texture sizes,
+opaque-material alpha, item icons, spawn rules, loot tables, recipes, sounds, lang entries,
+and JavaScript syntax.
 
 ## Layout
 
@@ -66,8 +77,8 @@ python3 tools/gen_items.py       # regenerate item icons
 |------|----------|
 | `behavior_pack/` | Entities, spawn rules, loot tables, items, recipes |
 | `resource_pack/` | Client entities, models, textures, animations, sounds, lang |
-| `scripts/validate.py` | Pack validation (CI and local) |
-| `tools/` | Python asset generators (stdlib only) |
+| `scripts/validate.py` | Full pack verification (CI and local) |
+| `tools/` | Python asset generators (stdlib only) and sprite data |
 | `docs/` | Art style guide and one doc per mob |
 | `PLAN.md` | Roadmap, mob roster, stat mapping, risks |
 

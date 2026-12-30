@@ -1,0 +1,23 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:cave_bat",
+      "materials": { "default": "entity" },
+      "textures": { "default": "textures/entity/cave_bat" },
+      "geometry": { "default": "geometry.cave_bat" },
+      "animations": {
+        "flap": "animation.cave_bat.flap",
+        "bob": "animation.cave_bat.bob"
+      },
+      "scripts": {
+        "animate": ["flap", "bob"]
+      },
+      "render_controllers": ["controller.render.cave_bat"],
+      "spawn_egg": {
+        "base_color": "#002E4A",
+        "overlay_color": "#177FBA"
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.cave_bat.flap": {
+      "loop": true,
+      "animation_length": 0.3,
+      "bones": {
+        "wing_left": {
+          "rotation": {
+            "0.0": [0, 0, 32],
+            "0.15": [0, 0, -28],
+            "0.3": [0, 0, 32]
+          }
+        },
+        "wing_right": {
+          "rotation": {
+            "0.0": [0, 0, -32],
+            "0.15": [0, 0, 28],
+            "0.3": [0, 0, -32]
+          }
+        }
+      }
+    },
+    "animation.cave_bat.bob": {
+      "loop": true,
+      "animation_length": 0.9,
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [0, 0, 0],
+            "0.45": [0, 1.0, 0],
+            "0.9": [0, 0, 0]
+          }
+        }
+      }
+    }
+  }
+}

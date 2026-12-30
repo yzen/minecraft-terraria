@@ -4,6 +4,54 @@
   "texture_data": {
     "gel": {
       "textures": "textures/items/gel"
+    },
+    "lens": {
+      "textures": "textures/items/lens"
+    },
+    "black_lens": {
+      "textures": "textures/items/black_lens"
+    },
+    "depth_meter": {
+      "textures": "textures/items/depth_meter"
+    },
+    "rotten_chunk": {
+      "textures": "textures/items/rotten_chunk"
+    },
+    "vertebra": {
+      "textures": "textures/items/vertebra"
+    },
+    "antlion_mandible": {
+      "textures": "textures/items/antlion_mandible"
+    },
+    "stinger": {
+      "textures": "textures/items/stinger"
+    },
+    "suspicious_looking_eye": {
+      "textures": "textures/items/suspicious_looking_eye"
+    },
+    "slime_crown": {
+      "textures": "textures/items/slime_crown"
+    },
+    "royal_gel": {
+      "textures": "textures/items/royal_gel"
+    },
+    "slime_staff": {
+      "textures": "textures/items/slime_staff"
+    },
+    "demonite_ore": {
+      "textures": "textures/items/demonite_ore"
+    },
+    "demonite_bar": {
+      "textures": "textures/items/demonite_bar"
+    },
+    "binoculars": {
+      "textures": "textures/items/binoculars"
+    },
+    "shield_of_cthulhu": {
+      "textures": "textures/items/shield_of_cthulhu"
+    },
+    "stinger_arrow": {
+      "textures": "textures/items/stinger_arrow"
     }
   }
 }

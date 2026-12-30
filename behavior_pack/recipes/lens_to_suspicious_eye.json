@@ -1,0 +1,21 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "terraria:lens_to_suspicious_eye"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "LLL",
+      "LLL",
+      "   "
+    ],
+    "key": {
+      "L": { "item": "terraria:lens" }
+    },
+    "result": {
+      "item": "terraria:suspicious_looking_eye",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "item", "name": "terraria:lens", "weight": 40 },
+        { "type": "empty", "weight": 60 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "item", "name": "terraria:black_lens", "weight": 1 },
+        { "type": "empty", "weight": 99 }
+      ]
+    }
+  ]
+}

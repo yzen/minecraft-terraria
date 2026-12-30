@@ -14,6 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check generated assets are current
+        run: |
+          python3 tools/gen_all.py
+          if [ -n "$(git status --porcelain -- behavior_pack resource_pack)" ]; then
+            git status --short -- behavior_pack resource_pack
+            echo "Generated assets are out of date. Run python3 tools/gen_all.py and commit."
+            exit 1
+          fi
+
       - name: Validate pack JSON
         run: python3 scripts/validate.py
 

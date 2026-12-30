@@ -1,0 +1,19 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:servant_of_cthulhu",
+      "materials": { "default": "entity" },
+      "textures": { "default": "textures/entity/servant_of_cthulhu" },
+      "geometry": { "default": "geometry.servant_of_cthulhu" },
+      "animations": {
+        "bob": "animation.servant_of_cthulhu.bob",
+        "tail": "animation.servant_of_cthulhu.tail"
+      },
+      "scripts": {
+        "animate": ["bob", "tail"]
+      },
+      "render_controllers": ["controller.render.servant_of_cthulhu"]
+    }
+  }
+}
