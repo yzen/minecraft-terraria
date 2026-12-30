@@ -43,6 +43,7 @@ First release: 8 regular mobs, 2 bosses, 1 minion, 2 projectiles, 17 items.
 
 ### M5 — Release and verification
 - `scripts/validate.py`: full verification pass (JSON, manifests and UUID links, geometry UV bounds and overlaps, bone links, animation bones and scale arrays, materials, texture sizes, opaque-material alpha, item icons, spawn rules, loot entries, recipes, sounds, lang, script syntax).
-- CI regenerates all assets and fails if committed files differ, then runs full validation before packaging.
+- `scripts/check_assets.py`: regenerates all assets and verifies committed outputs are current (JSON byte-for-byte, PNG by decoded pixels so cross-platform zlib differences do not cause false failures).
+- CI runs the asset freshness check, then full validation, before packaging.
 - Per-mob docs for all 8 mobs and both bosses; updated README, PLAN, and art style guide.
 - Tag `v1.0.0` publishes `terraria-mobs-v1.0.0.mcaddon` on GitHub Releases.

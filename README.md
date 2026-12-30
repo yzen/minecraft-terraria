@@ -66,7 +66,7 @@ Tagged releases attach `terraria-mobs-vX.Y.Z.mcaddon` to [Releases](../../releas
 
 Every push to any branch runs `.github/workflows/dev-build.yml`:
 
-1. `python3 tools/gen_all.py` regenerates all assets, and the workflow fails if the committed files differ.
+1. `python3 scripts/check_assets.py` runs every generator and fails if a committed output is stale (JSON byte-for-byte, PNG by decoded pixels).
 2. `python3 scripts/validate.py` runs the full pack verification (see below).
 3. Manifest versions are set to `[1, 0, commit count]` for the artifact.
 4. The packs are zipped into `terraria-mobs-bp.mcpack` and `terraria-mobs-rp.mcpack`, then bundled into `terraria-mobs-dev.mcaddon`.
@@ -77,8 +77,9 @@ Tags like `v1.0.0` run `.github/workflows/release.yml` and create a GitHub Relea
 Local commands:
 
 ```
-python3 tools/gen_all.py         # regenerate every asset (pack icons, mobs, items)
-python3 scripts/validate.py      # full pack verification
+python3 tools/gen_all.py          # regenerate every asset (pack icons, mobs, items)
+python3 scripts/check_assets.py   # verify generated assets are current (CI step)
+python3 scripts/validate.py       # full pack verification
 ```
 
 The validator checks JSON syntax, manifests and UUID links, geometry UV bounds and overlaps,
@@ -97,6 +98,7 @@ and `terraria:slime_crown`) and the Eye of Cthulhu phase 2 trigger at 50% HP.
 | `behavior_pack/` | Entities, spawn rules, loot tables, items, recipes |
 | `resource_pack/` | Client entities, models, textures, animations, sounds, lang |
 | `scripts/validate.py` | Full pack verification (CI and local) |
+| `scripts/check_assets.py` | Regenerates assets and checks the committed outputs are current |
 | `tools/` | Python asset generators (stdlib only) and sprite data |
 | `docs/` | Art style guide and one doc per mob |
 | `PLAN.md` | Roadmap, mob roster, stat mapping, risks |
