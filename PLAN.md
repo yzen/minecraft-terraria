@@ -1,6 +1,6 @@
 # Terraria Mobs for Minecraft Bedrock — Development Plan
 
-Status: Decisions confirmed (2026-12-30)
+Status: v1.0.0 released (M0–M5 complete, 2026-12-30). Stat, spawn, and drop values below match the shipped packs.
 
 ---
 
@@ -145,18 +145,22 @@ New item: Stinger (+ Stinger Arrow), Antlion Mandible. Spawn rules for jungle an
 Done when: Hornet and Antlion use their ranged attacks, both projectiles hit the player and despawn,
 all 8 v1.0 mobs spawn naturally, and Content Log is clean.
 
-### M4 — Bosses (optional, after M3)
-- **King Slime** (`terraria:king_slime`): 150 HP, 8 damage, scale 3.0. Boss bar (`minecraft:boss`),
-  jump AI, random teleport (`minecraft:teleport`), summons Blue Slimes
-  (`minecraft:behavior.summon_entity`). Spawn egg plus a rare night spawn (weight 2). Drops: Gel 16–32,
-  Royal Gel (unique), Slime Staff (rare).
-- **Eye of Cthulhu** (`terraria:eye_of_cthulhu`): 200 HP, boss bar, flyer AI, summons Servant of Cthulhu
-  (small flyer). Phase 2 at 50% HP is a stretch goal (section 11, risk 3). Drops: Demonite Ore, Binoculars,
-  Shield of Cthulhu.
-- Summon items: `terraria:suspicious_looking_eye` (6 Lens). A small `@minecraft/server` script can consume
-  the item and spawn the boss. This is the only planned Script API use.
+### M4 — Bosses (complete)
+- **King Slime** (`terraria:king_slime`): 150 HP, 8 damage, 0.75 entity scale on a 4x-scale dome
+  (64×44×56 units) with a ninja silhouette and a gold crown bone (five points, red, green, and blue gems).
+  Boss bar (`minecraft:boss`), jump AI, teleport (`minecraft:teleport`), summons 2 Blue Slimes
+  (`minecraft:behavior.summon_entity`, cap 4). Slime Crown item, spawn egg, and a rare night spawn
+  (weight 2). Drops: Gel 16–32, Royal Gel (25%), Slime Staff (10%).
+- **Eye of Cthulhu** (`terraria:eye_of_cthulhu`): 200 HP, 5 damage, 0.5 scale cutout slab of the 55×81
+  sprite, boss bar, hover flyer AI, summons 2 Servants of Cthulhu (cap 4). Phase 2 at 100 HP switches the
+  render controller texture to the fanged-mouth sprite (damage 7, speed 0.42). Drops: Demonite Ore 8–16,
+  Binoculars (15%), Shield of Cthulhu (15%).
+- Summon items: `terraria:suspicious_looking_eye` (6 Lens) and `terraria:slime_crown` (5 Gel + 1 Gold Ingot).
+  `behavior_pack/scripts/main.js` (`@minecraft/server` 1.11.0, no experimental toggles) consumes the item
+  and spawns the boss. The same script triggers Eye of Cthulhu phase 2 through `entityHealthChanged`.
 
-Done when: both bosses work from spawn eggs and from summon items, and the boss bar shows.
+Done when: both bosses work from spawn eggs and from summon items, the boss bar shows, and phase 2 swaps
+the texture and stats.
 
 ### M5 — Release
 Balance pass, spawn weight tuning, README and docs check, tag `v1.0.0`, verify the Release workflow.
@@ -173,10 +177,10 @@ Terraria values are Classic Mode. Minecraft values are first-pass targets and mu
 | Green Slime | `terraria:green_slime` | 14 / 6 | 5 | 1 | Hopper | Overworld surface, any light, weight 20, herd 1–2 | Gel 1–2 (100%) |
 | Demon Eye | `terraria:demon_eye` | 60 / 18 | 14 | 4 | Flyer | Overworld surface, light 0–7, weight 25, herd 1–2 | Lens (40%), Black Lens (1%) |
 | Cave Bat | `terraria:cave_bat` | 16 / 13 | 6 | 2 | Flyer | Underground, light 0–7, weight 20, herd 2–3 | Depth Meter (1%) |
-| Antlion | `terraria:antlion` | 45 / 10 | 12 | 2 + 2 projectile | Walker + shooter | Desert surface and underground, sand/sandstone floor, weight 15, herd 1–2 | Antlion Mandible 1–2 (50%) |
-| Hornet | `terraria:hornet` | 48 / 26 | 14 | 4 + 2 projectile | Flyer + shooter | Jungle, underground, light 0–7, weight 15, herd 1–2 | Stinger 1–2 (50%) |
-| Eater of Souls | `terraria:eater_of_souls` | 40 / 22 | 12 | 4 | Flyer | Swamp and dark forest, light 0–7, weight 20 | Rotten Chunk (40%) |
-| Crimera | `terraria:crimera` | 40 / 22 | 12 | 4 | Flyer | Nether crimson forest, any light, weight 20 | Vertebra (40%) |
+| Antlion | `terraria:antlion` | 45 / 10 | 12 | 2 + 2 projectile | Walker + shooter | Desert, sand/sandstone floor: surface any light weight 15; underground light 0–7 weight 10; herd 1–2 | Antlion Mandible 1–2 (50%) |
+| Hornet | `terraria:hornet` | 48 / 26 | 14 | 4 + 2 projectile | Flyer + shooter | Jungle: underground light 0–7 weight 15; surface night weight 5; herd 1–2 | Stinger 1–2 (50%) |
+| Eater of Souls | `terraria:eater_of_souls` | 40 / 22 | 12 | 4 | Flyer | Surface, light 0–7: swamp weight 20, dark forest (`roofed`) weight 15, herd 1–2 | Rotten Chunk (40%) |
+| Crimera | `terraria:crimera` | 40 / 22 | 12 | 4 | Flyer | Nether crimson forest, crimson nylium floor, weight 20, herd 1–2 | Vertebra (40%) |
 
 Mapping rules:
 - Regular mob HP ≈ Terraria HP × 0.32 (range 0.25–0.35).
@@ -227,10 +231,17 @@ Rules:
 | Depth Meter | `terraria:depth_meter` | Cave Bat | 1% | Flavor item in v1.0; accessory use is backlog |
 | Rotten Chunk | `terraria:rotten_chunk` | Eater of Souls | 40% | 1 Rotten Chunk → 1 Leather (Terraria recipe) |
 | Vertebra | `terraria:vertebra` | Crimera | 40% | 2 Vertebra → 1 Bone (candidate) |
-| Antlion Mandible | `terraria:antlion_mandible` | Antlion | 50% (1–2) | Recipe TBD in M3 (candidate: Sand Gun style item or sandstone recipe) |
+| Antlion Mandible | `terraria:antlion_mandible` | Antlion | 50% (1–2) | 2 Antlion Mandibles + 2 Sand → 2 Sandstone |
 | Stinger | `terraria:stinger` | Hornet | 50% (1–2) | 1 Stinger + 1 Stick → 4 Stinger Arrows (same pattern as Fang Arrow in `minecraft-wildlife`) |
 | Stinger Arrow | `terraria:stinger_arrow` | Crafted | — | Custom arrow item (projectile pattern from `minecraft-wildlife`) |
-| Suspicious Looking Eye | `terraria:suspicious_looking_eye` | Crafted | — | Trophy in M2–M3; Eye of Cthulhu summon item in M4 |
+| Suspicious Looking Eye | `terraria:suspicious_looking_eye` | Crafted (6 Lens) | — | Eye of Cthulhu summon item (script) |
+| Slime Crown | `terraria:slime_crown` | Crafted (5 Gel + 1 Gold Ingot) | — | King Slime summon item (script) |
+| Royal Gel | `terraria:royal_gel` | King Slime | 25% | Collectible trophy |
+| Slime Staff | `terraria:slime_staff` | King Slime | 10% | Collectible trophy |
+| Demonite Ore | `terraria:demonite_ore` | Eye of Cthulhu | 100% (8–16) | 3 Demonite Ore → 1 Demonite Bar |
+| Demonite Bar | `terraria:demonite_bar` | Crafted | — | Crafting material for future gear |
+| Binoculars | `terraria:binoculars` | Eye of Cthulhu | 15% | Collectible trophy |
+| Shield of Cthulhu | `terraria:shield_of_cthulhu` | Eye of Cthulhu | 15% | Collectible trophy |
 
 Loot table pattern (same as `minecraft-wildlife`):
 - Pool 1: 1 roll, weighted entries for the signature drop and a fallback (for example, Gel + `minecraft:slime_ball`).
@@ -286,7 +297,7 @@ All mobs must use custom geometry and textures. Do not reskin vanilla mob files.
   outline (`#363317`), two large cream pincers (`#F8EEC9`) that rise from the head, red eyes (`#FD1C20`)
   with dark rings, segmented abdomen, and 6 legs. Walk cycle, head look, pincer snap, and ranged attack.
   Uses `minecraft:behavior.ranged_attack` + `minecraft:shooter` with `"def": "terraria:sand_ball_projectile"`,
-  and melee as a close-range fallback. Collision 0.9 × 0.6.
+  and melee as a close-range fallback. Collision 0.7 × 0.9, scale 0.55.
 - Hornet: pink head and thorax (`#A0517A`, `#D17F93`) with large dark-blue eyes (`#20394C`), pink antenna,
   pale-blue wings (`#6D90AB`, `#BEDAD8`), amber striped abdomen (`#DF9B25`, `#B96B17`, yellow `#CFCD43`),
   dark maroon outline, and a stinger. Flyer navigation plus `minecraft:behavior.ranged_attack` +
@@ -296,17 +307,20 @@ All mobs must use custom geometry and textures. Do not reskin vanilla mob files.
   texture, render controller, and lang entry. Stinger: fast, low gravity, 2 damage. Sand Ball: slower,
   gravity 0.06, 2 damage.
 
-### 8.4 Boss (M4) — 1:1 match to the Terraria sprites
-- King Slime: scale 3.0, reuses the slime dome rig. Blue gel (`#4E88FF`, `#4878DF`, `#5396FF`, `#59A4FE`)
-  with a ninja silhouette (`#3D93D9`, `#518CEC`) painted on the inner core. Gold crown bone group on top
-  with 5 points (tall center, two medium, two outer horns), central red oval gem (`#A62A32`, `#F16D64`),
-  two green gems, two blue gems, and small red side gems, with `#3D3000` outline and `#FFE275` highlights.
-  `minecraft:boss` HUD, `minecraft:teleport`, and `minecraft:behavior.summon_entity` (Blue Slimes).
-- Eye of Cthulhu: large stepped-cube eyeball. White sclera (`#F5F5F5`–`#D7D7D7`) with red veins and gray
-  lower-left shading (`#A0A0A0`, `#767676`), red flesh crown at the top with 5–6 long red tendrils
-  (`#E52F2F`, `#DC1C1C`, `#B52525`, `#651D1D`). Phase 1: blue iris (`#545AD8`, `#4346CB`, `#3731B5`) with
-  dark pupil at the lower front. Phase 2: lower front opens into a mouth with two rows of long teeth
-  (`#B9A57F`, `#86724A`, `#5A4C32`, `#403624`). Boss bar, flyer navigation, summons Servants of Cthulhu.
+### 8.4 Bosses (M4) — 1:1 match to the Terraria sprites
+- King Slime: the slime dome rig at 4x logical scale (64×44×56 units, 0.75 entity scale, 256×256 texture).
+  Blue gel (`#4E88FF`, `#4878DF`, `#5396FF`, `#59A4FE`, outline `#202C44`) with a ninja silhouette
+  (`#79A5FA`, `#3D93D9`) painted on the front and back faces. Gold crown bone on top: band 32×8×24 with
+  five points, central red gem (`#A62A32`, `#F16D64`), two green gems (`#1D7650`, `#3DD955`), two blue
+  gems (`#3D93D9`), small red side gems, `#3D3000` outline, `#FFE275` highlights. 150 HP, 8 damage,
+  `minecraft:boss` HUD, `minecraft:teleport`, `minecraft:behavior.summon_entity` (Blue Slimes), Slime Crown
+  summon item.
+- Eye of Cthulhu: cutout slab (55×81×20 units, 0.5 entity scale) from the phase 1 sprite grid: white sclera
+  (`#F5F5F5`–`#D7D7D7`) with red veins and gray lower-left shading, red flesh crown with long red tendrils,
+  blue iris (`#545AD8`, `#4346CB`, `#3731B5`) and dark pupil at the lower front. Phase 2 texture: the
+  second-phase sprite with the lower front opened into a mouth with two rows of long teeth (`#B9A57F`,
+  `#86724A`, `#5A4C32`, `#403624`), selected by `query.variant == 1`. 200 HP, 5 damage (7 in phase 2),
+  boss bar, hover flight, Servant of Cthulhu summons, Suspicious Looking Eye summon item.
 
 ### 8.5 Sounds
 All mobs reuse vanilla sound events with pitch shifts in `resource_pack/sounds.json`. No custom audio files.
@@ -336,7 +350,8 @@ minecraft-terraria/
 │   ├── spawn_rules/<mob>.json
 │   ├── loot_tables/entities/<mob>.json
 │   ├── items/<item>.json
-│   └── recipes/<recipe>.json
+│   ├── recipes/<recipe>.json
+│   └── scripts/main.js         (boss summon items + Eye of Cthulhu phase 2)
 ├── resource_pack/
 │   ├── manifest.json, pack_icon.png
 │   ├── entity/<mob>.json, entity/<name>_projectile.json
@@ -470,4 +485,4 @@ attaches it to a GitHub Release (`softprops/action-gh-release@v2`, `generate_rel
 | 3 | Biome stand-ins | Eater of Souls → swamp + dark forest. Crimera → Nether crimson forest. |
 | 4 | Namespace and artifact | `terraria`, `terraria-mobs-dev.mcaddon`, repo `yzen/minecraft-terraria` |
 | 5 | Extra content | Items and recipes only in v1.0. No armor or weapons. |
-| 6 | Script API | Not in v1.0. Allowed in M4 for boss summon items only. |
+| 6 | Script API | Not in M1–M3. In M4: boss summon items (`suspicious_looking_eye`, `slime_crown`) and the Eye of Cthulhu phase 2 trigger only. Stable `@minecraft/server` 1.11.0, no experimental toggles. |

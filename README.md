@@ -11,6 +11,7 @@ Built for iOS (Bedrock Edition) and all other Bedrock platforms. Every push buil
 - **M2** (night and dark-biome flyers): complete. Demon Eye, Cave Bat, Eater of Souls, Crimera, and their drops.
 - **M3** (desert and jungle enemies): complete. Hornet, Antlion, both projectiles, Stinger Arrows, and Antlion Mandible recipes.
 - **M4** (bosses): complete. King Slime, Eye of Cthulhu (two phases), Servant of Cthulhu, summon items, and the boss script.
+- **M5** (release): complete. **v1.0.0**: 8 regular mobs, 2 bosses, 1 minion, 2 projectiles, 17 items, 9 recipes.
 
 See [PLAN.md](PLAN.md) for the full roadmap and [docs/art-style.md](docs/art-style.md) for the visual style.
 
