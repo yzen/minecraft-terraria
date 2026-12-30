@@ -1,0 +1,53 @@
+name: Dev Build
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate pack JSON
+        run: python3 scripts/validate.py
+
+      - name: Bump manifest versions
+        run: |
+          PATCH=$(git rev-list --count HEAD)
+          python3 - "$PATCH" <<'EOF'
+          import json, sys
+          patch = int(sys.argv[1])
+          for path in ["behavior_pack/manifest.json", "resource_pack/manifest.json"]:
+              with open(path) as f:
+                  m = json.load(f)
+              m["header"]["version"] = [1, 0, patch]
+              for mod in m.get("modules", []):
+                  mod["version"] = [1, 0, patch]
+              for dep in m.get("dependencies", []):
+                  if isinstance(dep.get("version"), list):
+                      dep["version"] = [1, 0, patch]
+              with open(path, "w") as f:
+                  json.dump(m, f, indent=2)
+          print(f"Set version to [1, 0, {patch}]")
+          EOF
+
+      - name: Package behavior pack
+        run: cd behavior_pack && zip -r ../terraria-mobs-bp.mcpack .
+
+      - name: Package resource pack
+        run: cd resource_pack && zip -r ../terraria-mobs-rp.mcpack .
+
+      - name: Bundle into .mcaddon
+        run: zip terraria-mobs-dev.mcaddon terraria-mobs-bp.mcpack terraria-mobs-rp.mcpack
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraria-mobs-dev
+          path: terraria-mobs-dev.mcaddon
+          retention-days: 7

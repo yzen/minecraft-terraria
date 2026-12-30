@@ -1,0 +1,4 @@
+## Terraria Mobs — English (US)
+## Entity names: entity.terraria:<mob>.name
+## Spawn eggs:   item.spawn_egg.entity.terraria:<mob>.name
+## Item names:   item.terraria:<item>.name

@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate pack JSON
+        run: python3 scripts/validate.py
+
+      - name: Package behavior pack
+        run: cd behavior_pack && zip -r ../terraria-mobs-bp.mcpack .
+
+      - name: Package resource pack
+        run: cd resource_pack && zip -r ../terraria-mobs-rp.mcpack .
+
+      - name: Bundle into .mcaddon
+        run: |
+          VERSION=${GITHUB_REF_NAME}
+          zip terraria-mobs-${VERSION}.mcaddon terraria-mobs-bp.mcpack terraria-mobs-rp.mcpack
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: terraria-mobs-v*.mcaddon
+          generate_release_notes: true
