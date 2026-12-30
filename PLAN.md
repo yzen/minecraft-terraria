@@ -19,11 +19,14 @@ that mirrors Terraria (Gel to Torches, Rotten Chunk to Leather).
 | Artifact | `terraria-mobs-dev.mcaddon` on every push; `terraria-mobs-vX.Y.Z.mcaddon` on tags |
 | Namespace | `terraria` |
 | Reference repos | `~/dev/minecraft-wildlife` (mob workflow, CI), `~/dev/minecraft` (plan format) |
+| Art direction | Closest possible 1:1 match to Terraria sprites (`docs/art-style.md`) |
 
 ### IP note
 Terraria is Re-Logic IP. Keep the repo private and do not publish to the Marketplace.
-All assets (models, textures, sounds) must be original work. Do not copy Terraria
-sprites or audio files. Vanilla Minecraft sound events are approved for reuse.
+Use Terraria sprites (Terraria Wiki) as visual reference only. Do not add Terraria sprite
+files or audio files to the repo. Models, textures, and icons must be original files that
+recreate the Terraria look as closely as possible (section 3.1 and `docs/art-style.md`).
+Vanilla Minecraft sound events are approved for reuse.
 
 ---
 
@@ -78,6 +81,22 @@ Repo rules:
 - New mob IDs use snake_case: `terraria:<mob>`, `terraria:<item>`, `terraria:<name>_projectile`.
 - Every mob adds a lang entry for the mob name and the spawn egg:
   `entity.terraria:<mob>.name` and `item.spawn_egg.entity.terraria:<mob>.name`.
+
+### 3.1 Visual fidelity (art direction)
+Goal: each mob, boss, item icon, and pack icon must be the closest possible 1:1 match to its
+Terraria sprite. Full specs and sampled palettes are in [`docs/art-style.md`](docs/art-style.md).
+
+- **Reference:** the current Desktop 1.4.x sprite from the Terraria Wiki. Do not add sprite files to the repo.
+- **Palette:** sample exact RGB values from the sprite (tables in `docs/art-style.md`). Use the same
+  highlight, midtone, shadow, and outline colors in the generator script.
+- **Silhouette:** the front view of the model must match the sprite outline. Use several cubes for
+  stepped shapes (domes, spheres, tendrils, wings, mandibles, crown points) instead of one box.
+- **Pixel scale:** Terraria sprites use 2x2 pixel blocks. The logical grid is half the PNG size.
+  Map 1 logical sprite pixel to texture pixels on the front face, then extend the palette around all faces.
+- **No additions:** do not add eyes, mouths, or faces that the sprite does not have.
+- **Item icons:** 16x16 recreations of the Terraria item sprites.
+- **Pack icons:** 256x256 recreation of the Blue Slime sprite on a dark background.
+- **Bosses:** 1:1 silhouette and signature details (section 8.4). Do not simplify boss shapes.
 
 ---
 
@@ -217,6 +236,8 @@ Loot table pattern (same as `minecraft-wildlife`):
 - Pool 1: 1 roll, weighted entries for the signature drop and a fallback (for example, Gel + `minecraft:slime_ball`).
 - Pool 2: 0–1 rolls for a bonus vanilla item.
 - Signature drops with a low Terraria rate (33–50%) must be raised to 40–50% in MC so the loop feels fair.
+- Item icons are 16x16 recreations of the Terraria item sprites (Gel, Lens, Black Lens, Depth Meter,
+  Rotten Chunk, Vertebra, Antlion Mandible, Stinger, Stinger Arrow, Suspicious Looking Eye).
 
 ---
 
@@ -229,9 +250,14 @@ All mobs must use custom geometry and textures. Do not reskin vanilla mob files.
   `behavior.slime_float`, `behavior.slime_keep_on_jumping`, `behavior.slime_random_direction`,
   `behavior.nearest_attackable_target`, plus `slime_aggressive` and `slime_calm` component groups).
   Reference: `behavior_pack/entities/slime.json` in `Mojang/bedrock-samples`.
-- Geometry: inner core cube (darker, opaque) plus outer shell cube. Outer shell uses an
-  `entity_alphablend` material with alpha ≈ 0.75 to read as jelly. Face features are painted on the front face.
-- Risk fallback: if alpha sorting looks wrong on iOS, make the shell opaque with light and dark shading.
+- Geometry: stepped dome that matches the Terraria slime sprite: wide flat base, stepped shoulders,
+  narrow flat top (3 stacked cubes), plus a smaller opaque inner core cube.
+- Texture: exact sprite palette (Blue: `#0A1C42`, `#143884`, `#1A49AC`, `#205AD4`, `#4074E2`).
+  Highlight patch at the upper right, shadow at the lower left and base corners, 1 px outline.
+  No eyes or mouth (the Terraria slime sprite has none).
+- Outer shell uses an `entity_alphablend` material with alpha ≈ 0.85 (jelly look). Inner core is
+  opaque and darker.
+- Risk fallback: if alpha sorting looks wrong on iOS, make the shell opaque with the same shading.
 - Animations: squash on jump and landing, idle wobble. Scale 1.0 (Blue) and 0.85 (Green).
 - Collision: 0.7 × 0.7 (Blue), 0.6 × 0.6 (Green).
 
@@ -239,35 +265,48 @@ All mobs must use custom geometry and textures. Do not reskin vanilla mob files.
 - Shared pattern: `minecraft:can_fly`, `minecraft:navigation.fly`, `minecraft:movement.fly`,
   `minecraft:behavior.melee_attack` with `track_target: true`, `minecraft:behavior.nearest_attackable_target`
   (players, max_dist 32), `minecraft:behavior.hurt_by_target`, `minecraft:follow_range`.
-- Demon Eye: cube-cluster eyeball (6×6×6 body, iris and pupil on the front, short nerve tail at the back).
-  Animations: hover bob, tail sway, lunge on attack. Collision 0.7 × 0.7.
-- Cave Bat: small brown bat (body, head, ears, two-segment wings). Animations: fast wing flap, head look.
+- Demon Eye: cube-cluster eyeball. Front: white sclera `#F5F5F5`/`#E6E6E6` with red veins `#DC1C1C`,
+  red iris ring, purple-blue iris `#3D44C7`/`#5F38B8`, dark navy pupil `#080A2D`. Back: red jagged
+  nerve tail from 2–3 small cubes. Animations: hover bob, tail sway, lunge on attack. Collision 0.7 × 0.7.
+- Cave Bat: dark navy bat (`#001D2E`–`#004166`) with mid-blue wing highlights (`#006299`, `#177FBA`) and
+  white eyes and fangs. Body, head, and two-segment wings. Animations: fast wing flap, head look.
   Collision 0.5 × 0.5. Spawns underground.
-- Eater of Souls: purple body, one large eye, fanged mouth, two waving tendrils. Animations: tendril wave,
-  jaw snap, lunge. Collision 0.8 × 0.8.
-- Crimera: red body, one eye, two mandibles, short tentacles. Animations: mandible snap, lunge.
+- Eater of Souls: mauve front-facing body (`#5E4C4E`, `#745E61`, `#927679`) with dark plum outline, olive
+  horns on top (`#759149`), two small green eyes, wide mouth with cream teeth (`#B9A57F`), olive side
+  tendrils and brown-olive legs at the bottom. Animations: tendril wave, jaw snap, lunge. Collision 0.8 × 0.8.
+- Crimera: red-brown front-facing insect (`#521C16`, `#8A372B`, `#A94F4A`) with dark maroon outline, pointed
+  top, three pairs of spiky side legs, and two front pincers. No large eye. Animations: pincer snap, lunge.
   Collision 0.8 × 0.8.
 - Risk: direct homing with `melee_attack` can fail with flight navigation. Fallback: phantom-style
   `behavior.swoop_attack` + `behavior.circle_around_anchor` (dive at the player from above). Validate on
   Demon Eye in M2 before the other three mobs.
 
 ### 8.3 Ranged attackers (Antlion, Hornet)
-- Antlion: tan insect (head, thorax, striped abdomen, 6 legs, 2 mandibles, 2 antennae). Walk cycle plus
-  head look and bite lunge. Uses `minecraft:behavior.ranged_attack` + `minecraft:shooter` with
-  `"def": "terraria:sand_ball_projectile"`, and melee as a close-range fallback. Collision 0.9 × 0.6.
-- Hornet: yellow and black striped thorax and abdomen, large stinger, two wings, antennae. Flyer
-  navigation plus `minecraft:behavior.ranged_attack` + `minecraft:shooter` with
-  `"def": "terraria:stinger_projectile"`. Collision 0.8 × 0.7.
+- Antlion: front-facing insect in orange, gold, and tan (`#E3651C`, `#C39318`, `#D3C66F`) with dark olive
+  outline (`#363317`), two large cream pincers (`#F8EEC9`) that rise from the head, red eyes (`#FD1C20`)
+  with dark rings, segmented abdomen, and 6 legs. Walk cycle, head look, pincer snap, and ranged attack.
+  Uses `minecraft:behavior.ranged_attack` + `minecraft:shooter` with `"def": "terraria:sand_ball_projectile"`,
+  and melee as a close-range fallback. Collision 0.9 × 0.6.
+- Hornet: pink head and thorax (`#A0517A`, `#D17F93`) with large dark-blue eyes (`#20394C`), pink antenna,
+  pale-blue wings (`#6D90AB`, `#BEDAD8`), amber striped abdomen (`#DF9B25`, `#B96B17`, yellow `#CFCD43`),
+  dark maroon outline, and a stinger. Flyer navigation plus `minecraft:behavior.ranged_attack` +
+  `minecraft:shooter` with `"def": "terraria:stinger_projectile"`. Collision 0.8 × 0.7.
 - Projectiles: model after `llama_spit` in `Mojang/bedrock-samples` (`minecraft:projectile` component,
   `impact_damage`, `remove_on_hit`, `power`, `gravity`). Each needs a client entity, small geometry,
   texture, render controller, and lang entry. Stinger: fast, low gravity, 2 damage. Sand Ball: slower,
   gravity 0.06, 2 damage.
 
-### 8.4 Boss (M4)
-- King Slime: scale 3.0, reuses the slime rig with a crown bone, `minecraft:boss` HUD, `minecraft:teleport`
-  and `minecraft:behavior.summon_entity` (spawn Blue Slimes), high HP.
-- Eye of Cthulhu: large eyeball with a fanged mouth on the front, boss bar, flyer navigation, summons
-  Servants of Cthulhu.
+### 8.4 Boss (M4) — 1:1 match to the Terraria sprites
+- King Slime: scale 3.0, reuses the slime dome rig. Blue gel (`#4E88FF`, `#4878DF`, `#5396FF`, `#59A4FE`)
+  with a ninja silhouette (`#3D93D9`, `#518CEC`) painted on the inner core. Gold crown bone group on top
+  with 5 points (tall center, two medium, two outer horns), central red oval gem (`#A62A32`, `#F16D64`),
+  two green gems, two blue gems, and small red side gems, with `#3D3000` outline and `#FFE275` highlights.
+  `minecraft:boss` HUD, `minecraft:teleport`, and `minecraft:behavior.summon_entity` (Blue Slimes).
+- Eye of Cthulhu: large stepped-cube eyeball. White sclera (`#F5F5F5`–`#D7D7D7`) with red veins and gray
+  lower-left shading (`#A0A0A0`, `#767676`), red flesh crown at the top with 5–6 long red tendrils
+  (`#E52F2F`, `#DC1C1C`, `#B52525`, `#651D1D`). Phase 1: blue iris (`#545AD8`, `#4346CB`, `#3731B5`) with
+  dark pupil at the lower front. Phase 2: lower front opens into a mouth with two rows of long teeth
+  (`#B9A57F`, `#86724A`, `#5A4C32`, `#403624`). Boss bar, flyer navigation, summons Servants of Cthulhu.
 
 ### 8.5 Sounds
 All mobs reuse vanilla sound events with pitch shifts in `resource_pack/sounds.json`. No custom audio files.
@@ -309,6 +348,7 @@ minecraft-terraria/
 │   ├── animation_controllers/<mob>.json   (minimal no-op file, same as wildlife)
 │   ├── sounds.json
 │   └── texts/languages.json, texts/en_US.lang
+├── docs/art-style.md           (visual fidelity rules + sampled sprite palettes)
 ├── docs/<mob>.md
 ├── tools/gen_<mob>.py          (geometry + texture generator, stdlib only)
 ├── scripts/validate.py

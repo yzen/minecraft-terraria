@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Generate pack_icon.png for both packs.
 
-16x16 pixel art scaled x16 to a 256x256 PNG. Stdlib only.
+Closest 1:1 recreation of the Terraria Blue Slime sprite on a dark background.
+Logical 16x11 slime grid (half of the 32x22 sprite) at x16 scale inside a
+256x256 PNG. Palette values are sampled from the Terraria sprite.
+
+Symbols: '.' background, '#' outline, 's' shadow, 'b' base, 'l' light, 'h' highlight.
 """
 
 from __future__ import annotations
@@ -13,36 +17,35 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 PALETTE = {
-    ".": (27, 27, 47, 255),
-    "#": (22, 50, 92, 255),
-    "B": (61, 139, 255, 255),
-    "H": (140, 196, 255, 255),
-    "S": (42, 99, 196, 255),
-    "K": (16, 16, 24, 255),
-    "M": (15, 33, 64, 255),
-    "g": (63, 143, 74, 255),
-    "G": (44, 106, 56, 255),
+    ".": (61, 51, 87, 255),      # #3D3357 background
+    "#": (10, 28, 66, 255),      # #0A1C42 sprite outline
+    "s": (20, 56, 132, 255),     # #143884 sprite shadow
+    "b": (26, 73, 172, 255),     # #1A49AC sprite base
+    "l": (32, 90, 212, 255),     # #205AD4 sprite light
+    "h": (64, 116, 226, 255),    # #4074E2 sprite highlight
+    "_": (44, 37, 69, 255),      # #2C2545 ground shadow
 }
 
-# Blue slime on a dark background.
-ART = [
-    "................",
-    "................",
+# Terraria Blue Slime, logical 16x11 grid.
+SLIME = [
     ".....######.....",
-    "...##BBBBBB##...",
-    "..#BBHHHBBBBB#..",
-    ".#BBHHBBBBBBBB#.",
-    ".#BHHBBBBBBBBB#.",
-    ".#BBBBBBBBBBBB#.",
-    ".#BBBKBBBBKBBB#.",
-    ".#BBBKBBBBKBBB#.",
-    ".#BBBBMMMMBBBB#.",
-    ".#BBSSSSSSSSBB#.",
+    "...##sbllll##...",
+    "..#sbblllhhlb#..",
+    ".#sbbllllhhhlb#.",
+    ".#bbblllllhhll#.",
+    "#sbbblllllllllb#",
+    "#sbbbbllllllllb#",
+    "#sbbbbbblllllbb#",
+    "#ssbbbbbbbbbbbs#",
+    ".#sssbbbbbbbss#.",
     "..############..",
-    "................",
-    "gggggggggggggggg",
-    "GGGGGGGGGGGGGGGG",
 ]
+
+# Slime sits on rows 2-12; row 13 holds a soft ground shadow.
+CANVAS_W, CANVAS_H = 16, 16
+SLIME_TOP = 2
+GROUND_ROW = SLIME_TOP + len(SLIME)  # 13
+GROUND = "..____________.."
 
 SCALE = 16
 
@@ -67,16 +70,23 @@ def write_png(path: Path, rows: list[list[tuple[int, int, int, int]]]) -> None:
     path.write_bytes(png)
 
 
-def build_icon() -> list[list[tuple[int, int, int, int]]]:
-    for y, line in enumerate(ART):
-        if len(line) != len(ART[0]):
-            raise ValueError(f"ART row {y} has {len(line)} chars, expected {len(ART[0])}")
+def build_grid() -> list[str]:
+    grid = ["." * CANVAS_W for _ in range(CANVAS_H)]
+    for offset, line in enumerate(SLIME):
+        grid[SLIME_TOP + offset] = line
+    grid[GROUND_ROW] = GROUND
+    for y, line in enumerate(grid):
+        if len(line) != CANVAS_W:
+            raise ValueError(f"grid row {y} has {len(line)} chars, expected {CANVAS_W}")
         for ch in line:
             if ch not in PALETTE:
-                raise ValueError(f"ART row {y}: unknown palette char {ch!r}")
+                raise ValueError(f"grid row {y}: unknown palette char {ch!r}")
+    return grid
 
+
+def build_icon() -> list[list[tuple[int, int, int, int]]]:
     rows: list[list[tuple[int, int, int, int]]] = []
-    for line in ART:
+    for line in build_grid():
         row: list[tuple[int, int, int, int]] = []
         for ch in line:
             row.extend([PALETTE[ch]] * SCALE)
