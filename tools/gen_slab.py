@@ -39,13 +39,23 @@ def generate_slab(
     *,
     texture_name: str | None = None,
     top_trim: int = 0,
+    height_override: int | None = None,
 ) -> tuple[int, int]:
-    """Write geometry + texture for a slab mob. Returns (sprite width, height)."""
+    """Write geometry + texture for a slab mob. Returns (box width, box height).
+
+    top_trim drops transparent leading rows (for alternate textures that share a
+    geometry). height_override pads the sprite with empty rows at the bottom so the
+    resulting geometry (box size, pivot) matches another texture of the same entity.
+    """
     rows = sprite["rows"][top_trim:]
     width = len(rows[0])
-    height = len(rows)
     if any(len(r) != width for r in rows):
         raise ValueError(f"{name}: inconsistent sprite row widths")
+    if height_override is not None:
+        if height_override < len(rows):
+            raise ValueError(f"{name}: height_override {height_override} is smaller than the sprite ({len(rows)} rows)")
+        rows = rows + ["." * width] * (height_override - len(rows))
+    height = len(rows)
     palette = {sym: _rgb(value) for sym, value in sprite["palette"].items()}
 
     # Canvas starts fully transparent: the material is entity_alphatest.

@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "terraria:slime_crown"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "GGG",
+      "G G",
+      " I "
+    ],
+    "key": {
+      "G": { "item": "terraria:gel" },
+      "I": { "item": "minecraft:gold_ingot" }
+    },
+    "result": {
+      "item": "terraria:slime_crown",
+      "count": 1
+    }
+  }
+}

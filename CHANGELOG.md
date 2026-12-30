@@ -24,6 +24,13 @@
 - M3: Recipes: 1 Stinger + 1 Stick to 4 Stinger Arrows; 2 Antlion Mandibles + 2 Sand to 2 Sandstone.
 - M3: `tools/gen_hornet.py`, `tools/gen_projectiles.py`, shared `ShelfPacker` and box painters in `tools/mcassets.py`.
 - M3: per-mob docs for [Hornet](docs/hornet.md) and [Antlion](docs/antlion.md).
+- M4: King Slime boss (150 HP, boss bar, teleport, summons Blue Slimes, 4x dome with ninja silhouette and gem crown).
+- M4: Eye of Cthulhu boss (200 HP, boss bar, summons Servants of Cthulhu, phase 2 at 50% HP with fanged mouth texture).
+- M4: Boss drops: Royal Gel, Slime Staff, Demonite Ore, Binoculars, Shield of Cthulhu (Terraria sprite icons).
+- M4: Items and recipes: Slime Crown (5 Gel + 1 Gold Ingot), Demonite Bar (3 Demonite Ore).
+- M4: Boss script `behavior_pack/scripts/main.js` (@minecraft/server 1.11.0): summon items via custom item component + itemUse fallback, Eye of Cthulhu phase 2 via `entityHealthChanged`.
+- M4: `tools/gen_king_slime.py`, `tools/gen_eye_of_cthulhu.py`; `gen_slab.py` supports shared geometry with alternate textures.
+- M4: per-mob docs for [King Slime](docs/king-slime.md) and [Eye of Cthulhu](docs/eye-of-cthulhu.md).
 
 ### Changed
 - Validation: `scripts/validate.py` now runs the full verification pass (geometry UV bounds and overlaps,

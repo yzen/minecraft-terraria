@@ -1,0 +1,14 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "terraria:demonite_bar",
+      "menu_category": { "category": "items" }
+    },
+    "components": {
+      "minecraft:icon": "demonite_bar",
+      "minecraft:display_name": { "value": "Demonite Bar" },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

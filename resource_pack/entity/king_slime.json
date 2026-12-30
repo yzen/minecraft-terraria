@@ -1,0 +1,22 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:king_slime",
+      "materials": { "default": "entity" },
+      "textures": { "default": "textures/entity/king_slime" },
+      "geometry": { "default": "geometry.king_slime" },
+      "animations": {
+        "squash": "animation.king_slime.squash"
+      },
+      "scripts": {
+        "animate": ["squash"]
+      },
+      "render_controllers": ["controller.render.king_slime"],
+      "spawn_egg": {
+        "base_color": "#4E88FF",
+        "overlay_color": "#E4C44A"
+      }
+    }
+  }
+}

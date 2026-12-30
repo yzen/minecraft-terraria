@@ -84,6 +84,25 @@
           "death": { "sound": "mob.silverfish.kill", "volume": 1.0, "pitch": [0.5, 0.7] },
           "step": { "sound": "mob.spider.step", "volume": 0.3, "pitch": [0.6, 0.8] }
         }
+      },
+      "terraria:king_slime": {
+        "volume": 1.0,
+        "pitch": [0.5, 0.7],
+        "events": {
+          "ambient": { "sound": "mob.slime.big", "volume": 0.8, "pitch": [0.4, 0.6] },
+          "hurt": { "sound": "mob.slime.big", "volume": 1.2, "pitch": [0.5, 0.7] },
+          "death": { "sound": "mob.slime.big", "volume": 1.4, "pitch": [0.4, 0.6] },
+          "step": { "sound": "mob.slime.big", "volume": 0.5, "pitch": [0.5, 0.7] }
+        }
+      },
+      "terraria:eye_of_cthulhu": {
+        "volume": 1.0,
+        "pitch": [0.4, 0.6],
+        "events": {
+          "ambient": { "sound": "mob.phantom.idle", "volume": 0.8, "pitch": [0.3, 0.45] },
+          "hurt": { "sound": "mob.phantom.hurt", "volume": 1.0, "pitch": [0.4, 0.6] },
+          "death": { "sound": "mob.phantom.death", "volume": 1.2, "pitch": [0.3, 0.5] }
+        }
       }
     }
   }

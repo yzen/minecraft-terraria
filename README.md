@@ -10,6 +10,7 @@ Built for iOS (Bedrock Edition) and all other Bedrock platforms. Every push buil
 - **M1** (slime family): complete. Blue Slime, Green Slime, Gel, and both Gel recipes.
 - **M2** (night and dark-biome flyers): complete. Demon Eye, Cave Bat, Eater of Souls, Crimera, and their drops.
 - **M3** (desert and jungle enemies): complete. Hornet, Antlion, both projectiles, Stinger Arrows, and Antlion Mandible recipes.
+- **M4** (bosses): complete. King Slime, Eye of Cthulhu (two phases), Servant of Cthulhu, summon items, and the boss script.
 
 See [PLAN.md](PLAN.md) for the full roadmap and [docs/art-style.md](docs/art-style.md) for the visual style.
 
@@ -25,6 +26,8 @@ See [PLAN.md](PLAN.md) for the full roadmap and [docs/art-style.md](docs/art-sty
 | [Crimera](docs/crimera.md) | Done | Flyer | Nether crimson forest, crimson nylium | Vertebra |
 | [Antlion](docs/antlion.md) | Done | Shooter | Desert, on sand (surface and underground) | Antlion Mandible |
 | [Hornet](docs/hornet.md) | Done | Flyer and shooter | Jungle, underground (and surface at night) | Stinger |
+| [King Slime](docs/king-slime.md) | Done | Boss | Slime Crown, spawn egg, rare night spawn | Gel, Royal Gel, Slime Staff |
+| [Eye of Cthulhu](docs/eye-of-cthulhu.md) | Done | Boss | Suspicious Looking Eye, spawn egg | Demonite Ore, Binoculars, Shield of Cthulhu |
 
 ## Items
 
@@ -40,6 +43,13 @@ See [PLAN.md](PLAN.md) for the full roadmap and [docs/art-style.md](docs/art-sty
 | Stinger (`terraria:stinger`) | Hornet | 1 Stinger + 1 Stick → 4 Stinger Arrows |
 | Stinger Arrow (`terraria:stinger_arrow`) | Crafted | Custom arrow item |
 | Antlion Mandible (`terraria:antlion_mandible`) | Antlion | 2 Antlion Mandibles + 2 Sand → 2 Sandstone |
+| Slime Crown (`terraria:slime_crown`) | Crafted (5 Gel + 1 Gold Ingot) | Use to summon King Slime |
+| Royal Gel (`terraria:royal_gel`) | King Slime | Collectible trophy |
+| Slime Staff (`terraria:slime_staff`) | King Slime | Collectible trophy |
+| Demonite Ore (`terraria:demonite_ore`) | Eye of Cthulhu | 3 Demonite Ore → 1 Demonite Bar |
+| Demonite Bar (`terraria:demonite_bar`) | Crafted | Crafting material for future gear |
+| Binoculars (`terraria:binoculars`) | Eye of Cthulhu | Collectible trophy |
+| Shield of Cthulhu (`terraria:shield_of_cthulhu`) | Eye of Cthulhu | Collectible trophy |
 
 ## Installation (iOS)
 
@@ -74,6 +84,10 @@ The validator checks JSON syntax, manifests and UUID links, geometry UV bounds a
 bone links, animation bones and scale arrays, client/behavior entity links, texture sizes,
 opaque-material alpha, item icons, spawn rules, loot tables, recipes, sounds, lang entries,
 and JavaScript syntax.
+
+The boss script (`behavior_pack/scripts/main.js`, stable `@minecraft/server` 1.11.0, no
+experimental toggles) handles two things only: boss summon items (`terraria:suspicious_looking_eye`
+and `terraria:slime_crown`) and the Eye of Cthulhu phase 2 trigger at 50% HP.
 
 ## Layout
 

@@ -1,0 +1,21 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "terraria:demonite_bar"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "OOO",
+      "   ",
+      "   "
+    ],
+    "key": {
+      "O": { "item": "terraria:demonite_ore" }
+    },
+    "result": {
+      "item": "terraria:demonite_bar",
+      "count": 1
+    }
+  }
+}

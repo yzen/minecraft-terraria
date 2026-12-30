@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:eye_of_cthulhu",
+      "materials": { "default": "entity_alphatest" },
+      "textures": {
+        "default": "textures/entity/eye_of_cthulhu",
+        "phase_two": "textures/entity/eye_of_cthulhu_phase2"
+      },
+      "geometry": { "default": "geometry.eye_of_cthulhu" },
+      "animations": {
+        "hover": "animation.eye_of_cthulhu.hover",
+        "lunge": "animation.eye_of_cthulhu.lunge"
+      },
+      "scripts": {
+        "animate": [
+          "hover",
+          { "lunge": "query.has_target" }
+        ]
+      },
+      "render_controllers": ["controller.render.eye_of_cthulhu"],
+      "spawn_egg": {
+        "base_color": "#E6E6E6",
+        "overlay_color": "#DC1C1C"
+      }
+    }
+  }
+}
