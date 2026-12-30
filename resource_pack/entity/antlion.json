@@ -1,0 +1,26 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:antlion",
+      "materials": { "default": "entity_alphatest" },
+      "textures": { "default": "textures/entity/antlion" },
+      "geometry": { "default": "geometry.antlion" },
+      "animations": {
+        "rock": "animation.antlion.rock",
+        "lunge": "animation.antlion.lunge"
+      },
+      "scripts": {
+        "animate": [
+          "rock",
+          { "lunge": "query.has_target" }
+        ]
+      },
+      "render_controllers": ["controller.render.antlion"],
+      "spawn_egg": {
+        "base_color": "#E3651C",
+        "overlay_color": "#F8EEC9"
+      }
+    }
+  }
+}

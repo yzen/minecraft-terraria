@@ -19,6 +19,11 @@
 - M2: `tools/gen_demon_eye.py`, `gen_cave_bat.py`, `gen_slab.py`, `gen_eater_of_souls.py`, `gen_crimera.py`, `gen_antlion.py`.
 - M2: `tools/item_sprites.py`, `tools/mob_sprites.py` (Terraria sprite grids + sampled palettes), `tools/gen_all.py`.
 - M2: per-mob docs for [Demon Eye](docs/demon-eye.md), [Cave Bat](docs/cave-bat.md), [Eater of Souls](docs/eater-of-souls.md), [Crimera](docs/crimera.md).
+- M3: Hornet flyer with `terraria:stinger_projectile` and Antlion walker with `terraria:sand_ball_projectile`.
+- M3: Items Stinger, Stinger Arrow (custom arrow), Antlion Mandible (Terraria sprite icons).
+- M3: Recipes: 1 Stinger + 1 Stick to 4 Stinger Arrows; 2 Antlion Mandibles + 2 Sand to 2 Sandstone.
+- M3: `tools/gen_hornet.py`, `tools/gen_projectiles.py`, shared `ShelfPacker` and box painters in `tools/mcassets.py`.
+- M3: per-mob docs for [Hornet](docs/hornet.md) and [Antlion](docs/antlion.md).
 
 ### Changed
 - Validation: `scripts/validate.py` now runs the full verification pass (geometry UV bounds and overlaps,

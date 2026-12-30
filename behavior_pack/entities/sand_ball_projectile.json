@@ -1,0 +1,37 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "terraria:sand_ball_projectile",
+      "is_spawnable": false,
+      "is_summonable": false,
+      "is_experimental": false
+    },
+    "components": {
+      "minecraft:type_family": { "family": ["projectile", "terraria_sand_ball"] },
+      "minecraft:collision_box": { "width": 0.3, "height": 0.3 },
+      "minecraft:physics": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:pushable_by_entity": {},
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:projectile": {
+        "anchor": "eye_height",
+        "gravity": 0.06,
+        "uncertainty_base": 10,
+        "uncertainty_multiplier": 4,
+        "inertia": 1,
+        "offset": [0, -0.1, 0],
+        "power": 1.2,
+        "reflect_on_hurt": false,
+        "on_hit": {
+          "impact_damage": {
+            "damage": { "min": 2, "max": 2 },
+            "knockback": true,
+            "apply_knockback_to_blocking_targets": true
+          },
+          "remove_on_hit": {}
+        }
+      }
+    }
+  }
+}

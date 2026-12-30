@@ -98,3 +98,57 @@ def write_json(path: Path, data) -> None:
     with path.open("w", encoding="utf-8") as handle:
         json.dump(data, handle, indent=2)
         handle.write("\n")
+
+
+class ShelfPacker:
+    """Simple shelf packer for cube UV regions on a texture."""
+
+    def __init__(self, width: int, height: int, pad: int = 1):
+        self.width, self.height, self.pad = width, height, pad
+        self.x = 0
+        self.y = 0
+        self.row_h = 0
+
+    def alloc(self, w: int, h: int) -> tuple[int, int]:
+        if self.x + w > self.width:
+            self.x = 0
+            self.y += self.row_h + self.pad
+            self.row_h = 0
+        if self.y + h > self.height:
+            raise ValueError(f"texture packer overflow for {w}x{h}")
+        pos = (self.x, self.y)
+        self.x += w + self.pad
+        self.row_h = max(self.row_h, h)
+        return pos
+
+
+def fill(sym: str):
+    """Painter that fills a whole cube face with one palette symbol."""
+    return lambda x, y, w, h: sym
+
+
+def grid_fn(grid: list[str]):
+    """Painter from a face-sized grid of palette symbols (rows top to bottom)."""
+
+    def fn(x: int, y: int, w: int, h: int) -> str:
+        if len(grid) != h or len(grid[0]) != w:
+            raise ValueError(f"grid {len(grid[0])}x{len(grid)} does not match face {w}x{h}")
+        return grid[y][x]
+
+    return fn
+
+
+def mirror_grid(grid: list[str]) -> list[str]:
+    return [row[::-1] for row in grid]
+
+
+def paint_box(canvas: Canvas, faces: dict, palette_hex: dict[str, str], painters: dict, default: str) -> None:
+    """Paint every face of a cube from painters (face -> fn(x, y, w, h) -> symbol)."""
+    for face, (fx, fy, fw, fh) in faces.items():
+        fn = painters.get(face, fill(default))
+        for y in range(fh):
+            for x in range(fw):
+                sym = fn(x, y, fw, fh)
+                if sym not in palette_hex:
+                    raise ValueError(f"face {face}: unknown palette symbol {sym!r}")
+                canvas.set(fx + x, fy + y, hex_rgba(palette_hex[sym]))

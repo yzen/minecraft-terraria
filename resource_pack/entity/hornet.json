@@ -1,0 +1,24 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:hornet",
+      "materials": { "default": "entity" },
+      "textures": { "default": "textures/entity/hornet" },
+      "geometry": { "default": "geometry.hornet" },
+      "animations": {
+        "flap": "animation.hornet.flap",
+        "bob": "animation.hornet.bob",
+        "abdomen": "animation.hornet.abdomen"
+      },
+      "scripts": {
+        "animate": ["flap", "bob", "abdomen"]
+      },
+      "render_controllers": ["controller.render.hornet"],
+      "spawn_egg": {
+        "base_color": "#A0517A",
+        "overlay_color": "#DF9B25"
+      }
+    }
+  }
+}

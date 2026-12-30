@@ -1,0 +1,21 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "terraria:antlion_mandible_sandstone"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "MM",
+      "SS"
+    ],
+    "key": {
+      "M": { "item": "terraria:antlion_mandible" },
+      "S": { "item": "minecraft:sand" }
+    },
+    "result": {
+      "item": "minecraft:sandstone",
+      "count": 2
+    }
+  }
+}

@@ -9,6 +9,7 @@ Built for iOS (Bedrock Edition) and all other Bedrock platforms. Every push buil
 - **M0** (scaffold and CI): complete.
 - **M1** (slime family): complete. Blue Slime, Green Slime, Gel, and both Gel recipes.
 - **M2** (night and dark-biome flyers): complete. Demon Eye, Cave Bat, Eater of Souls, Crimera, and their drops.
+- **M3** (desert and jungle enemies): complete. Hornet, Antlion, both projectiles, Stinger Arrows, and Antlion Mandible recipes.
 
 See [PLAN.md](PLAN.md) for the full roadmap and [docs/art-style.md](docs/art-style.md) for the visual style.
 
@@ -22,8 +23,8 @@ See [PLAN.md](PLAN.md) for the full roadmap and [docs/art-style.md](docs/art-sty
 | [Cave Bat](docs/cave-bat.md) | Done | Flyer | Underground, darkness | Depth Meter |
 | [Eater of Souls](docs/eater-of-souls.md) | Done | Flyer | Swamp and dark forest, darkness | Rotten Chunk |
 | [Crimera](docs/crimera.md) | Done | Flyer | Nether crimson forest, crimson nylium | Vertebra |
-| Antlion | Planned | Shooter | Desert, on sand | Antlion Mandible |
-| Hornet | Planned | Flyer and shooter | Jungle, underground | Stinger |
+| [Antlion](docs/antlion.md) | Done | Shooter | Desert, on sand (surface and underground) | Antlion Mandible |
+| [Hornet](docs/hornet.md) | Done | Flyer and shooter | Jungle, underground (and surface at night) | Stinger |
 
 ## Items
 
@@ -35,7 +36,10 @@ See [PLAN.md](PLAN.md) for the full roadmap and [docs/art-style.md](docs/art-sty
 | Depth Meter (`terraria:depth_meter`) | Cave Bat | Collectible; accessory use is backlog |
 | Rotten Chunk (`terraria:rotten_chunk`) | Eater of Souls | 1 Rotten Chunk → 1 Leather |
 | Vertebra (`terraria:vertebra`) | Crimera | 2 Vertebra → 1 Bone |
-| Suspicious Looking Eye (`terraria:suspicious_looking_eye`) | Crafted | Trophy in M2; Eye of Cthulhu summon item in M4 |
+| Suspicious Looking Eye (`terraria:suspicious_looking_eye`) | Crafted | Eye of Cthulhu summon item in M4 |
+| Stinger (`terraria:stinger`) | Hornet | 1 Stinger + 1 Stick → 4 Stinger Arrows |
+| Stinger Arrow (`terraria:stinger_arrow`) | Crafted | Custom arrow item |
+| Antlion Mandible (`terraria:antlion_mandible`) | Antlion | 2 Antlion Mandibles + 2 Sand → 2 Sandstone |
 
 ## Installation (iOS)
 

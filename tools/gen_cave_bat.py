@@ -12,7 +12,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from mcassets import Canvas, RP, cube_faces, cube_uv_size, hex_rgba, write_json
+from mcassets import (
+    Canvas,
+    RP,
+    ShelfPacker,
+    cube_faces,
+    cube_uv_size,
+    fill,
+    grid_fn,
+    hex_rgba,
+    mirror_grid,
+    paint_box,
+    write_json,
+)
 
 PALETTE = {
     "#": "#001D2E",  # outline / darkest
@@ -40,53 +52,8 @@ WING_OUTER_TOP = ["Bbbbb", "bMMMD", "DDDDD"]  # 5 wide x 3 deep
 TEX_W, TEX_H = 64, 64
 
 
-class ShelfPacker:
-    def __init__(self, width: int, height: int, pad: int = 1):
-        self.width, self.height, self.pad = width, height, pad
-        self.x = 0
-        self.y = 0
-        self.row_h = 0
-
-    def alloc(self, w: int, h: int) -> tuple[int, int]:
-        if self.x + w > self.width:
-            self.x = 0
-            self.y += self.row_h + self.pad
-            self.row_h = 0
-        if self.y + h > self.height:
-            raise ValueError(f"texture packer overflow for {w}x{h}")
-        pos = (self.x, self.y)
-        self.x += w + self.pad
-        self.row_h = max(self.row_h, h)
-        return pos
-
-
-def fill(sym: str):
-    return lambda x, y, w, h: sym
-
-
-def grid_fn(grid: list[str]):
-    def fn(x: int, y: int, w: int, h: int) -> str:
-        if len(grid) != h or len(grid[0]) != w:
-            raise ValueError(f"grid {len(grid[0])}x{len(grid)} does not match face {w}x{h}")
-        return grid[y][x]
-
-    return fn
-
-
-def mirror_grid(grid: list[str]) -> list[str]:
-    return [row[::-1] for row in grid]
-
-
 def darken_grid(grid: list[str]) -> list[str]:
     return ["".join(DARKEN[ch] for ch in row) for row in grid]
-
-
-def paint_box(canvas: Canvas, faces: dict, painters: dict, default: str = "D") -> None:
-    for face, (fx, fy, fw, fh) in faces.items():
-        fn = painters.get(face, fill(default))
-        for y in range(fh):
-            for x in range(fw):
-                canvas.set(fx + x, fy + y, hex_rgba(PALETTE[fn(x, y, fw, fh)]))
 
 
 def wing_painters(inner_top: list[str], outer_top: list[str], mirror: bool) -> dict:
@@ -132,7 +99,7 @@ def generate() -> None:
         for face, (fx, fy, fw, fh) in faces.items():
             if fx + fw > TEX_W or fy + fh > TEX_H:
                 raise ValueError(f"{bone} cube face {face} exceeds the texture")
-        paint_box(canvas, faces, painters, default)
+        paint_box(canvas, faces, PALETTE, painters, default)
         bones[bone]["cubes"].append({"origin": list(origin), "size": list(size), "uv": [u, v]})
 
     # Body
@@ -151,10 +118,8 @@ def generate() -> None:
 
     left = wing_painters(WING_INNER_TOP, WING_OUTER_TOP, mirror=False)
     right = wing_painters(WING_INNER_TOP, WING_OUTER_TOP, mirror=True)
-    # Left wing: inner x -7..-2, outer x -12..-7
     add("wing_left", (-7, 5, -1), (5, 1, 4), left["inner"], "M")
     add("wing_left", (-12, 5, 0), (5, 1, 3), left["outer"], "M")
-    # Right wing: mirrored
     add("wing_right", (2, 5, -1), (5, 1, 4), right["inner"], "M")
     add("wing_right", (7, 5, 0), (5, 1, 3), right["outer"], "M")
 

@@ -1,0 +1,12 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:sand_ball_projectile",
+      "materials": { "default": "entity" },
+      "textures": { "default": "textures/entity/sand_ball_projectile" },
+      "geometry": { "default": "geometry.sand_ball_projectile" },
+      "render_controllers": ["controller.render.sand_ball_projectile"]
+    }
+  }
+}

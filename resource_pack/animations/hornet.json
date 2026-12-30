@@ -1,0 +1,51 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.hornet.flap": {
+      "loop": true,
+      "animation_length": 0.2,
+      "bones": {
+        "wing_left": {
+          "rotation": {
+            "0.0": [0, 0, 25],
+            "0.1": [0, 0, -25],
+            "0.2": [0, 0, 25]
+          }
+        },
+        "wing_right": {
+          "rotation": {
+            "0.0": [0, 0, -25],
+            "0.1": [0, 0, 25],
+            "0.2": [0, 0, -25]
+          }
+        }
+      }
+    },
+    "animation.hornet.bob": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "body": {
+          "position": {
+            "0.0": [0, 0, 0],
+            "0.4": [0, 1.2, 0],
+            "0.8": [0, 0, 0]
+          }
+        }
+      }
+    },
+    "animation.hornet.abdomen": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "abdomen": {
+          "rotation": {
+            "0.0": [-6, 0, 0],
+            "0.6": [6, 0, 0],
+            "1.2": [-6, 0, 0]
+          }
+        }
+      }
+    }
+  }
+}

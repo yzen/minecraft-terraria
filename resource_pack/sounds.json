@@ -65,6 +65,25 @@
           "hurt": { "sound": "mob.phantom.hurt", "volume": 1.0, "pitch": [0.8, 1.0] },
           "death": { "sound": "mob.phantom.death", "volume": 1.0, "pitch": [0.7, 0.9] }
         }
+      },
+      "terraria:hornet": {
+        "volume": 1.0,
+        "pitch": [0.7, 0.9],
+        "events": {
+          "ambient": { "sound": "mob.bee.pollinate", "volume": 0.6, "pitch": [0.5, 0.7] },
+          "hurt": { "sound": "mob.bee.hurt", "volume": 1.0, "pitch": [0.6, 0.8] },
+          "death": { "sound": "mob.bee.death", "volume": 1.0, "pitch": [0.5, 0.7] }
+        }
+      },
+      "terraria:antlion": {
+        "volume": 1.0,
+        "pitch": [0.7, 0.9],
+        "events": {
+          "ambient": { "sound": "mob.silverfish.say", "volume": 0.6, "pitch": [0.5, 0.7] },
+          "hurt": { "sound": "mob.silverfish.hit", "volume": 1.0, "pitch": [0.6, 0.8] },
+          "death": { "sound": "mob.silverfish.kill", "volume": 1.0, "pitch": [0.5, 0.7] },
+          "step": { "sound": "mob.spider.step", "volume": 0.3, "pitch": [0.6, 0.8] }
+        }
       }
     }
   }

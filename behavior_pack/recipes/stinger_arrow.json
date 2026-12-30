@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "terraria:stinger_arrow"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      " S",
+      " T",
+      "  "
+    ],
+    "key": {
+      "S": { "item": "terraria:stinger" },
+      "T": { "item": "minecraft:stick" }
+    },
+    "result": {
+      "item": "terraria:stinger_arrow",
+      "count": 4
+    }
+  }
+}
