@@ -39,11 +39,11 @@
         "has_gravity": false
       },
       "minecraft:collision_box": {
-        "width": 1.8,
-        "height": 2.2
+        "width": 1.7,
+        "height": 2.1
       },
       "minecraft:scale": {
-        "value": 0.5
+        "value": 0.55
       },
       "minecraft:nameable": {
         "always_show": true,

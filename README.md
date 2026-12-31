@@ -12,7 +12,7 @@ Built for iOS (Bedrock Edition) and all other Bedrock platforms, Minecraft Bedro
   - Boss minions, Hornet/Antlion ranged attacks, and the Slime Staff friendly slime are driven by the script.
   - Depth Meter, Royal Gel, Binoculars, Shield of Cthulhu (guard + double-tap Jump dash) work.
   - New: Goggles, Sunglasses, Poison Darts, Stinger Bow + Stinger Arrows, Asphalt block, Demonite armor set + Demonite Sword.
-- **Planned (v1.2.0)**: 3D remodels for Eater of Souls, Crimera, Antlion, Eye of Cthulhu; Corruption and Crimson biomes. See [PLAN-v1.1.md](PLAN-v1.1.md).
+- **v1.2.0**: 3D box models replace the flat cutout slabs for Eater of Souls, Crimera, Antlion, and Eye of Cthulhu; two new Overworld biomes: Corruption (`terraria:corruption`) for Eater of Souls and Crimson (`terraria:crimson`) for Crimera. See [docs/biomes.md](docs/biomes.md) and [PLAN-v1.1.md](PLAN-v1.1.md).
 
 See [PLAN.md](PLAN.md) for the v1.0 roadmap and [docs/art-style.md](docs/art-style.md) for the visual style.
 
@@ -24,8 +24,8 @@ See [PLAN.md](PLAN.md) for the v1.0 roadmap and [docs/art-style.md](docs/art-sty
 | Green Slime | Hopper | Overworld surface, any light | Gel, Slimeball | [docs](docs/green-slime.md) |
 | Demon Eye | Flyer | Overworld surface, night | Lens, Black Lens | [docs](docs/demon-eye.md) |
 | Cave Bat | Flyer | Underground, darkness | Depth Meter | [docs](docs/cave-bat.md) |
-| Eater of Souls | Flyer | Swamp and dark forest, darkness | Rotten Chunk | [docs](docs/eater-of-souls.md) |
-| Crimera | Flyer | Nether crimson forest, crimson nylium | Vertebra | [docs](docs/crimera.md) |
+| Eater of Souls | Flyer | Corruption biome (`terraria:corruption`), surface and underground | Rotten Chunk | [docs](docs/eater-of-souls.md) |
+| Crimera | Flyer | Crimson biome (`terraria:crimson`), surface and underground | Vertebra | [docs](docs/crimera.md) |
 | Hornet | Flyer + shooter | Jungle, underground (and surface at night) | Stinger | [docs](docs/hornet.md) |
 | Antlion | Walker + shooter | Desert, on sand (surface and underground) | Antlion Mandible | [docs](docs/antlion.md) |
 | King Slime | Boss | Slime Crown, spawn egg, rare night spawn | Gel, Royal Gel, Slime Staff | [docs](docs/king-slime.md) |
@@ -107,6 +107,7 @@ python3 scripts/validate.py       # full pack verification
 - Custom shields and custom arrow ammo are limited in Bedrock: guard, dash and the Stinger Bow are script and JSON workarounds.
 - Binoculars zoom uses the `/camera @s fov_set` command and needs cheats. Without cheats the item still gives Night Vision while held.
 - Vanilla slimes ignore Royal Gel. Only the Terraria slimes respect it.
+- The Corruption and Crimson biomes are custom Overworld biomes. They generate only in new worlds or new chunks; use `/locate biome terraria:corruption` or `/locate biome terraria:crimson` in a fresh test world.
 
 ## License
 

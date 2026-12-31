@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.2.0] - 2026-12-30
+
+World and model pass from the v1.1 plan (WP4 and WP5).
+
+### Changed
+- Eater of Souls, Crimera, Antlion, and Eye of Cthulhu are now 3D box models instead of flat cutout slabs.
+  - Eater of Souls: torso with painted face, pointed head, lower body, three horns, two legs, two arm tendrils (64x64 texture, entity material).
+  - Crimera: segmented body, two pointed tails, side spikes, two front pincers (64x64 texture, entity material).
+  - Antlion: striped abdomen, thorax, head with red eyes, six legs, antennae, two large cream mandibles (128x128 texture, entity material, scale 0.8).
+  - Eye of Cthulhu: stepped-sphere eyeball (core 40x40x36 plus four cap cubes) and six tendrils; phase 1 (iris) and phase 2 (fanged mouth) 256x256 textures; material `entity`; scale 0.55, collision 1.7 x 2.1.
+- New animations: `arm_sway` (Eater of Souls), `snap` (Crimera pincers, Antlion mandibles), `tendrils` (Eye of Cthulhu).
+- Eater of Souls spawns only in the new Corruption biome (surface light 0-7 weight 20, underground light 0-7 weight 15).
+- Crimera spawns only in the new Crimson biome (surface light 0-7 weight 20 on crimson nylium, underground light 0-7 weight 10). It no longer spawns in the Nether.
+
+### Added
+- Custom Overworld biome `terraria:corruption`: mycelium surface, lowlands, medium climate weight 1, tags overworld / monster / corruption.
+- Custom Overworld biome `terraria:crimson`: crimson nylium surface, lowlands, warm climate weight 1, tags overworld / monster / crimson.
+- `docs/biomes.md` (generation notes and test commands).
+- Validation for custom biomes (file name = identifier, generation rules, tags).
+
+### Removed
+- Unused cutout-slab generator `tools/gen_slab.py` and `tools/mob_sprites.py`.
+
 ## [1.1.0] - 2026-12-30
 
 Combat, item mechanics, and gear pass from the first iOS device test of v1.0.0.

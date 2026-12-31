@@ -28,13 +28,13 @@ Terraria sprites use 2x2 pixel blocks. The logical sprite grid is half the PNG s
 ## Model patterns
 
 - **Slimes (Blue, Green, King Slime):** three stacked cubes form the stepped dome. Opaque `entity` material.
-- **Procedural box mobs (Demon Eye, Servant of Cthulhu, Cave Bat, Hornet):** several boxes with
-  hand-painted faces from the sprite palette. Opaque `entity` material.
-- **Cutout slab mobs (Eater of Souls, Crimera, Antlion, Eye of Cthulhu):** one box whose front face
-  is the logical sprite grid (transparent outside the silhouette) and whose back face is the mirrored
-  sprite. Sides, top, and bottom are shaded from the sprite rows. `entity_alphatest` material.
+- **Box mobs (Demon Eye, Servant of Cthulhu, Cave Bat, Hornet, Eater of Souls, Crimera, Antlion,
+  Eye of Cthulhu):** several boxes with hand-painted faces from the sprite palette. Opaque `entity`
+  material. v1.2.0 replaced the earlier flat cutout slabs for Eater of Souls, Crimera, Antlion, and
+  Eye of Cthulhu with 3D box models: body segments, horns, arm tendrils, pincers, mandibles, legs,
+  a stepped-sphere eyeball, and tendrils.
 - **Bosses:** King Slime uses the slime dome rig at 4x scale with a gold crown; Eye of Cthulhu uses
-  the cutout slab with two textures (phase 1 and phase 2).
+  the stepped-sphere eyeball with two textures (phase 1 and phase 2).
 
 ## Reference palettes (sampled 2026-12-30)
 

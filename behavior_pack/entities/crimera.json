@@ -42,7 +42,7 @@
         "height": 0.8
       },
       "minecraft:scale": {
-        "value": 0.55
+        "value": 0.75
       },
       "minecraft:nameable": {
         "always_show": true,

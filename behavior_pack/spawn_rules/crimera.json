@@ -7,16 +7,59 @@
     },
     "conditions": [
       {
-        "minecraft:spawns_underground": {},
-        "minecraft:weight": { "default": 20 },
-        "minecraft:herd": { "min_size": 1, "max_size": 2 },
+        "minecraft:spawns_on_surface": {},
+        "minecraft:brightness_filter": {
+          "min": 0,
+          "max": 7,
+          "adjust_for_weather": true
+        },
+        "minecraft:weight": {
+          "default": 20
+        },
+        "minecraft:herd": {
+          "min_size": 1,
+          "max_size": 2
+        },
         "minecraft:biome_filter": {
           "test": "has_biome_tag",
           "operator": "==",
-          "value": "crimson_forest"
+          "value": "crimson"
         },
-        "minecraft:spawns_on_block_filter": ["minecraft:crimson_nylium"],
-        "minecraft:distance_filter": { "min": 24 }
+        "minecraft:distance_filter": {
+          "min": 24
+        },
+        "minecraft:spawns_on_block_filter": [
+          "minecraft:crimson_nylium"
+        ]
+      },
+      {
+        "minecraft:spawns_underground": {},
+        "minecraft:brightness_filter": {
+          "min": 0,
+          "max": 7,
+          "adjust_for_weather": true
+        },
+        "minecraft:weight": {
+          "default": 10
+        },
+        "minecraft:herd": {
+          "min_size": 1,
+          "max_size": 2
+        },
+        "minecraft:biome_filter": {
+          "test": "has_biome_tag",
+          "operator": "==",
+          "value": "crimson"
+        },
+        "minecraft:distance_filter": {
+          "min": 24
+        },
+        "minecraft:spawns_on_block_filter": [
+          "minecraft:crimson_nylium",
+          "minecraft:netherrack",
+          "minecraft:dirt",
+          "minecraft:stone"
+        ]
       }
     ]
   }

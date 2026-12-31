@@ -3,20 +3,32 @@
   "minecraft:client_entity": {
     "description": {
       "identifier": "terraria:eater_of_souls",
-      "materials": { "default": "entity_alphatest" },
-      "textures": { "default": "textures/entity/eater_of_souls" },
-      "geometry": { "default": "geometry.eater_of_souls" },
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/eater_of_souls"
+      },
+      "geometry": {
+        "default": "geometry.eater_of_souls"
+      },
       "animations": {
         "bob": "animation.eater_of_souls.bob",
+        "arm_sway": "animation.eater_of_souls.arm_sway",
         "lunge": "animation.eater_of_souls.lunge"
       },
       "scripts": {
         "animate": [
           "bob",
-          { "lunge": "query.has_target" }
+          "arm_sway",
+          {
+            "lunge": "query.has_target"
+          }
         ]
       },
-      "render_controllers": ["controller.render.eater_of_souls"],
+      "render_controllers": [
+        "controller.render.eater_of_souls"
+      ],
       "spawn_egg": {
         "base_color": "#5E4C4E",
         "overlay_color": "#759149"

@@ -677,6 +677,44 @@ def check_blocks(lang: dict[str, str]) -> None:
     print(f"Checked {count} blocks")
 
 
+def check_biomes() -> set[str]:
+    """Validate custom biomes and return the set of biome tags they provide."""
+    folder = BP / "biomes"
+    provided: set[str] = set()
+    if not folder.is_dir():
+        print("Checked 0 biomes")
+        return provided
+    categories = {"medium", "warm", "lukewarm", "cold", "frozen"}
+    count = 0
+    for path in sorted(folder.glob("*.biome.json")):
+        data = dict_of(load_json(path))
+        biome = dict_of(data.get("minecraft:biome"))
+        ident = dict_of(biome.get("description")).get("identifier")
+        if not ident:
+            err(f"{rel(path)}: minecraft:biome.description.identifier is missing")
+            continue
+        count += 1
+        if ident.split(":", 1)[-1] != path.name.replace(".biome.json", ""):
+            err(f"{rel(path)}: file name must match the biome name ({ident})")
+        comps = dict_of(biome.get("components"))
+        for required in ("minecraft:climate", "minecraft:overworld_height", "minecraft:overworld_generation_rules", "minecraft:tags"):
+            if required not in comps:
+                err(f"{rel(path)}: {required} is missing")
+        rules = dict_of(comps.get("minecraft:overworld_generation_rules"))
+        climates = list_of(rules.get("generate_for_climates"))
+        if not climates:
+            err(f"{rel(path)}: generate_for_climates must not be empty (biome will not generate)")
+        for entry in climates:
+            if not (isinstance(entry, list) and len(entry) == 2 and entry[0] in categories and isinstance(entry[1], int) and entry[1] > 0):
+                err(f"{rel(path)}: invalid generate_for_climates entry {entry!r} (expected [category, positive weight])")
+        tags = list_of(dict_of(comps.get("minecraft:tags")).get("tags"))
+        if "overworld" not in tags:
+            err(f"{rel(path)}: biome tags must include 'overworld'")
+        provided.update(tags)
+    print(f"Checked {count} biomes ({len(provided)} tags)")
+    return provided
+
+
 def check_attachables() -> None:
     folder = RP / "attachables"
     if not folder.is_dir():
@@ -830,6 +868,7 @@ def main() -> int:
     check_animations(geometries)
     check_items(lang)
     check_blocks(lang)
+    check_biomes()
     check_attachables()
     check_references()
     check_scripts(manifests)

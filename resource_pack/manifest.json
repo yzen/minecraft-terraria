@@ -1,23 +1,39 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Terraria Mobs — Resource Pack",
+    "name": "Terraria Mobs \u2014 Resource Pack",
     "description": "Models, textures, animations, and sounds for Terraria mobs.",
     "uuid": "7AE8241E-3E7D-4BE3-BADE-27339BCBF993",
-    "version": [1, 1, 0],
-    "min_engine_version": [1, 26, 0]
+    "version": [
+      1,
+      2,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      0
+    ]
   },
   "modules": [
     {
       "type": "resources",
       "uuid": "C160A8FD-5450-49D5-9713-2D148ECFD32E",
-      "version": [1, 1, 0]
+      "version": [
+        1,
+        2,
+        0
+      ]
     }
   ],
   "dependencies": [
     {
       "uuid": "4A2E9142-5B99-40AC-B14C-6DD7011346CE",
-      "version": [1, 1, 0]
+      "version": [
+        1,
+        2,
+        0
+      ]
     }
   ]
 }
