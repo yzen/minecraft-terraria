@@ -34,8 +34,8 @@
       },
       "minecraft:movement.jump": {
         "jump_delay": [
-          0.25,
-          0.7
+          0.2,
+          0.5
         ]
       },
       "minecraft:jump.static": {},
@@ -86,25 +86,9 @@
         "entity_types": [
           {
             "filters": {
-              "all_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "monster"
-                },
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "operator": "!=",
-                  "value": "slime"
-                },
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "operator": "!=",
-                  "value": "friendly_slime"
-                }
-              ]
+              "test": "is_family",
+              "subject": "other",
+              "value": "monster"
             },
             "max_dist": 16
           }

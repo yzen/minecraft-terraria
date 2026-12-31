@@ -1,16 +1,19 @@
 // Terraria Mobs — gameplay script.
 // Stable @minecraft/server 2.0.0 API (Minecraft 1.26.x). No experimental toggles.
 //
-// Features:
-//  - Boss summon items (Suspicious Looking Eye, Slime Crown).
-//  - Eye of Cthulhu phase 2 at 50% HP.
-//  - Boss minion spawns (King Slime -> Blue Slimes, Eye of Cthulhu -> Servants).
-//  - Script ranged attacks for Hornet (stingers) and Antlion (sand balls).
-//  - Slime Staff friendly slimes.
-//  - Depth Meter readout, Royal Gel pacify tag, Binoculars zoom, Shield of Cthulhu guard + dash.
-//  - Poison Dart throw, Asphalt speed boost.
+// v1.3.0 design:
+//  - Flyer movement, targeting, and contact damage are script-driven with block collision checks,
+//    so flyers chase on sight and never pass through walls.
+//  - Antlion is stationary; the script fires its sand balls and applies contact damage.
+//  - Hornet, King Slime minions, and Eye of Cthulhu minions are script-driven.
+//  - Stinger Bow fires Stinger Arrows (first) or Poison Darts (fallback) through the script.
+//  - Slime Staff friendly slimes, Depth Meter, Royal Gel, Binoculars, Shield, Poison Dart, Asphalt.
+//  - Every subsystem runs in its own guarded interval and every subscription is guarded, so
+//    one failure cannot stop the other features.
 
 import { world, system, InputButton, ButtonState, EquipmentSlot } from "@minecraft/server";
+
+const VERSION = "1.3.0";
 
 const IDS = {
   suspiciousEye: "terraria:suspicious_looking_eye",
@@ -21,11 +24,17 @@ const IDS = {
   binoculars: "terraria:binoculars",
   shield: "terraria:shield_of_cthulhu",
   poisonDart: "terraria:poison_dart",
+  stingerArrow: "terraria:stinger_arrow",
+  stingerBow: "terraria:stinger_bow",
   friendlySlime: "terraria:friendly_slime",
   blueSlime: "terraria:blue_slime",
   kingSlime: "terraria:king_slime",
   eyeOfCthulhu: "terraria:eye_of_cthulhu",
   servant: "terraria:servant_of_cthulhu",
+  demonEye: "terraria:demon_eye",
+  caveBat: "terraria:cave_bat",
+  eaterOfSouls: "terraria:eater_of_souls",
+  crimera: "terraria:crimera",
   hornet: "terraria:hornet",
   antlion: "terraria:antlion",
   stingerProjectile: "terraria:stinger_projectile",
@@ -50,25 +59,64 @@ const BOSS_MINIONS = [
   { bossType: IDS.eyeOfCthulhu, minionType: IDS.servant, radius: 14, cap: 6, count: 2, interval: 220, sound: "mob.phantom.swoop", pitch: 0.8, yOffset: 0.8 },
 ];
 
-const SHOOTERS = [
-  { type: IDS.hornet, projectile: IDS.stingerProjectile, minRange: 2.0, maxRange: 14.0, cooldownMin: 30, cooldownMax: 50, speed: 1.8, aimHeight: 1.1, yOffset: 0.5, forward: 1.0, lift: 0.02 },
-  { type: IDS.antlion, projectile: IDS.sandBallProjectile, minRange: 2.0, maxRange: 10.0, cooldownMin: 40, cooldownMax: 70, speed: 1.15, aimHeight: 0.9, yOffset: 0.7, forward: 0.9, lift: 0.08 },
+// Flyers controlled by the script. step = blocks per 2 ticks.
+const FLYERS = [
+  { type: IDS.demonEye, radius: 20, step: 0.34, reach: 1.4, damage: 4, aim: 1.0, width: 0.6, height: 0.7, cooldown: 20 },
+  { type: IDS.caveBat, radius: 16, step: 0.36, reach: 1.2, damage: 2, aim: 1.0, width: 0.5, height: 0.5, cooldown: 20 },
+  { type: IDS.eaterOfSouls, radius: 20, step: 0.22, reach: 1.5, damage: 4, aim: 1.0, width: 0.6, height: 0.9, cooldown: 20 },
+  { type: IDS.crimera, radius: 20, step: 0.22, reach: 1.5, damage: 4, aim: 1.0, width: 0.6, height: 0.9, cooldown: 20 },
+  { type: IDS.hornet, radius: 24, step: 0.32, reach: 1.5, damage: 4, aim: 1.0, width: 0.7, height: 0.8, cooldown: 20 },
+  { type: IDS.servant, radius: 24, step: 0.36, reach: 1.1, damage: 2, aim: 0.8, width: 0.45, height: 0.5, cooldown: 20 },
+  { type: IDS.eyeOfCthulhu, radius: 40, step: 0.26, reach: 2.4, damage: 5, phaseTwoDamage: 7, aim: 1.4, width: 1.6, height: 1.9, cooldown: 20 },
 ];
 
+const SHOOTERS = [
+  { type: IDS.hornet, projectile: IDS.stingerProjectile, minRange: 2.0, maxRange: 14.0, cooldownMin: 30, cooldownMax: 50, speed: 1.8, aimHeight: 1.1, yOffset: 0.5, forward: 1.0, lift: 0.02, contactDamage: 0 },
+  { type: IDS.antlion, projectile: IDS.sandBallProjectile, minRange: 2.0, maxRange: 10.0, cooldownMin: 40, cooldownMax: 70, speed: 1.15, aimHeight: 0.9, yOffset: 0.7, forward: 0.9, lift: 0.08, contactDamage: 2, contactRange: 1.4, faceTarget: true },
+];
+
+const PASSABLE_BLOCKS = new Set([
+  "minecraft:air",
+  "minecraft:short_grass",
+  "minecraft:tall_grass",
+  "minecraft:fern",
+  "minecraft:large_fern",
+  "minecraft:dandelion",
+  "minecraft:poppy",
+  "minecraft:vine",
+  "minecraft:snow_layer",
+  "minecraft:seagrass",
+  "minecraft:kelp",
+  "minecraft:deadbush",
+  "minecraft:torch",
+]);
+
 // Per-player / per-entity state.
+const warnedKeys = new Set();
 const lastSummonTick = new Map();
 const lastStaffTick = new Map();
 const lastDartTick = new Map();
+const lastBowTick = new Map();
 const lastShieldTap = new Map();
 const nextDashTick = new Map();
 const dashState = new Map(); // player id -> { until, dir, hit }
 const zoomed = new Set(); // player ids currently zoomed with Binoculars
 const nextMinionTick = new Map(); // boss id + minion type -> tick
 const nextShotTick = new Map(); // shooter entity id -> tick
+const nextContactTick = new Map(); // attacker entity id -> tick
 
 // ---------------------------------------------------------------------------
-// Helpers
+// Logging and small helpers
 // ---------------------------------------------------------------------------
+
+function warnOnce(key, error) {
+  if (warnedKeys.has(key)) {
+    return;
+  }
+  warnedKeys.add(key);
+  const text = error && error.stack ? error.stack : String(error);
+  console.warn("[terraria_mobs] " + key + ": " + text);
+}
 
 function getContainer(player) {
   try {
@@ -87,6 +135,26 @@ function hasItem(player, typeId) {
   for (let slot = 0; slot < container.size; slot++) {
     const item = container.getItem(slot);
     if (item && item.typeId === typeId) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function consumeItemById(player, typeId) {
+  const container = getContainer(player);
+  if (!container) {
+    return false;
+  }
+  for (let slot = 0; slot < container.size; slot++) {
+    const item = container.getItem(slot);
+    if (item && item.typeId === typeId) {
+      if (item.amount > 1) {
+        item.amount -= 1;
+        container.setItem(slot, item);
+      } else {
+        container.setItem(slot, undefined);
+      }
       return true;
     }
   }
@@ -176,7 +244,7 @@ function shootProjectile(dimension, projectileType, origin, aim, speed, lift) {
 }
 
 // ---------------------------------------------------------------------------
-// Boss summon items and Slime Staff / Poison Dart
+// Item actions: boss summon, Slime Staff, Poison Dart, Stinger Bow
 // ---------------------------------------------------------------------------
 
 function trySummonBoss(player, itemStack) {
@@ -206,7 +274,7 @@ function trySummonBoss(player, itemStack) {
     consumeSelectedItem(player, itemStack);
     player.dimension.playSound(spec.sound, boss.location, { volume: 0.8, pitch: 1.4 });
   } catch (error) {
-    console.warn("[terraria_mobs] summon failed: " + error);
+    warnOnce("summon", error);
   }
 }
 
@@ -233,7 +301,7 @@ function useSlimeStaff(player, itemStack) {
     player.dimension.spawnEntity(IDS.friendlySlime, spawn);
     player.dimension.playSound("mob.slime.small", spawn, { volume: 0.7, pitch: 1.3 });
   } catch (error) {
-    console.warn("[terraria_mobs] slime staff failed: " + error);
+    warnOnce("slime_staff", error);
   }
 }
 
@@ -260,12 +328,59 @@ function throwPoisonDart(player, itemStack) {
     consumeSelectedItem(player, itemStack);
     player.dimension.playSound("random.bow", head, { volume: 0.6, pitch: 1.2 });
   } catch (error) {
-    console.warn("[terraria_mobs] poison dart failed: " + error);
+    warnOnce("poison_dart", error);
+  }
+}
+
+// Stinger Bow: fires Stinger Arrows first, Poison Darts as fallback.
+function fireStingerBow(player, useDuration) {
+  if (!player) {
+    return;
+  }
+  const now = system.currentTick;
+  const last = lastBowTick.get(player.id);
+  if (last !== undefined && now - last < 5) {
+    return;
+  }
+  lastBowTick.set(player.id, now);
+
+  const charge = Math.max(0.3, Math.min(1, (Number(useDuration) || 0) / 24));
+  let ammo = IDS.stingerArrow;
+  let projectile = IDS.stingerArrowProjectile;
+  let speed = 1.4 + 1.4 * charge;
+  if (!hasItem(player, ammo)) {
+    ammo = IDS.poisonDart;
+    projectile = IDS.poisonDartProjectile;
+    speed = 1.1 + 1.2 * charge;
+    if (!hasItem(player, ammo)) {
+      player.onScreenDisplay.setActionBar("§cStinger Bow needs Stinger Arrows or Poison Darts");
+      return;
+    }
+  }
+  if (!isCreative(player)) {
+    consumeItemById(player, ammo);
+  }
+  const view = player.getViewDirection();
+  const head = player.getHeadLocation();
+  const origin = { x: head.x + view.x * 0.7, y: head.y - 0.1 + view.y * 0.7, z: head.z + view.z * 0.7 };
+  try {
+    const projectileEntity = player.dimension.spawnEntity(projectile, origin);
+    const component = projectileEntity.getComponent("minecraft:projectile");
+    if (component) {
+      component.shoot({ x: view.x * speed, y: view.y * speed, z: view.z * speed });
+    }
+  } catch (error) {
+    warnOnce("bow_projectile", error);
+  }
+  try {
+    player.dimension.playSound("random.bow", head, { volume: 0.8, pitch: 1.1 });
+  } catch (error) {
+    // ignore sound errors
   }
 }
 
 // ---------------------------------------------------------------------------
-// Binoculars (hold to zoom), Shield dash (double-tap Jump), Eyes of Cthulhu
+// Binoculars (hold to zoom), Shield dash, Eye of Cthulhu phase 2
 // ---------------------------------------------------------------------------
 
 function zoomIn(player) {
@@ -273,11 +388,10 @@ function zoomIn(player) {
     return;
   }
   zoomed.add(player.id);
-  // Bedrock camera command: fov_set is stable in current versions. It needs cheats enabled.
   try {
     player.runCommand("camera @s fov_set 30 0.15 linear");
   } catch (error) {
-    console.warn("[terraria_mobs] camera fov_set failed (cheats required): " + error);
+    warnOnce("binoculars_fov", error);
   }
   try {
     player.addEffect("night_vision", 100, { amplifier: 0, showParticles: false });
@@ -294,7 +408,7 @@ function zoomOut(player) {
   try {
     player.runCommand("camera @s fov_clear 0.2 linear");
   } catch (error) {
-    console.warn("[terraria_mobs] camera fov_clear failed: " + error);
+    warnOnce("binoculars_fov_clear", error);
   }
 }
 
@@ -311,24 +425,28 @@ function startDash(player, now) {
   try {
     player.applyKnockback({ x: dir.x * 1.6, z: dir.z * 1.6 }, 0.15);
   } catch (error) {
-    console.warn("[terraria_mobs] dash failed: " + error);
+    warnOnce("dash", error);
   }
   try {
     player.addEffect("resistance", 15, { amplifier: 3, showParticles: false });
   } catch (error) {
     // ignore
   }
-  player.dimension.playSound("mob.phantom.swoop", player.location, { volume: 0.6, pitch: 1.5 });
+  try {
+    player.dimension.playSound("mob.phantom.swoop", player.location, { volume: 0.6, pitch: 1.5 });
+  } catch (error) {
+    // ignore
+  }
 }
 
 // ---------------------------------------------------------------------------
-// Periodic simulation (every 10 ticks)
+// Interval task: player items (10 ticks)
 // ---------------------------------------------------------------------------
 
 function tickPlayers(now) {
   for (const player of world.getAllPlayers()) {
     try {
-      // Royal Gel: pacify Terraria slimes.
+      // Royal Gel: pacify Blue Slime and Green Slime.
       const carried = hasItem(player, IDS.royalGel);
       const tagged = player.hasTag("royal_gel");
       if (carried && !tagged) {
@@ -364,10 +482,14 @@ function tickPlayers(now) {
         player.addEffect("speed", 40, { amplifier: 1, showParticles: false });
       }
     } catch (error) {
-      // Skip this player for this tick.
+      warnOnce("tick_players", error);
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Interval task: boss minions (20 ticks)
+// ---------------------------------------------------------------------------
 
 function tickBossMinions(now) {
   for (const dimensionId of DIMENSIONS) {
@@ -378,46 +500,53 @@ function tickBossMinions(now) {
       continue;
     }
     for (const config of BOSS_MINIONS) {
-      for (const boss of dimension.getEntities({ type: config.bossType })) {
-        const players = dimension.getPlayers({ location: boss.location, maxDistance: config.radius });
-        if (players.length === 0) {
-          continue;
-        }
-        const key = boss.id + "|" + config.minionType;
-        const next = nextMinionTick.get(key);
-        if (next !== undefined && now < next) {
-          continue;
-        }
-        const existing = dimension.getEntities({ type: config.minionType, location: boss.location, maxDistance: config.radius });
-        if (existing.length >= config.cap) {
-          nextMinionTick.set(key, now + 40);
-          continue;
-        }
-        nextMinionTick.set(key, now + config.interval);
-        const count = Math.min(config.count, config.cap - existing.length);
-        for (let i = 0; i < count; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const radius = 1.6 + Math.random() * 1.4;
-          const spawn = {
-            x: boss.location.x + Math.cos(angle) * radius,
-            y: boss.location.y + config.yOffset,
-            z: boss.location.z + Math.sin(angle) * radius,
-          };
-          try {
-            dimension.spawnEntity(config.minionType, spawn);
-          } catch (error) {
-            // ignore
-          }
-        }
+      let bosses;
+      try {
+        bosses = dimension.getEntities({ type: config.bossType });
+      } catch (error) {
+        warnOnce("minion_query", error);
+        continue;
+      }
+      for (const boss of bosses) {
         try {
+          const players = dimension.getPlayers({ location: boss.location, maxDistance: config.radius });
+          if (players.length === 0) {
+            continue;
+          }
+          const key = boss.id + "|" + config.minionType;
+          const next = nextMinionTick.get(key);
+          if (next !== undefined && now < next) {
+            continue;
+          }
+          const existing = dimension.getEntities({ type: config.minionType, location: boss.location, maxDistance: config.radius });
+          if (existing.length >= config.cap) {
+            nextMinionTick.set(key, now + 40);
+            continue;
+          }
+          nextMinionTick.set(key, now + config.interval);
+          const count = Math.min(config.count, config.cap - existing.length);
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 1.6 + Math.random() * 1.4;
+            const spawn = {
+              x: boss.location.x + Math.cos(angle) * radius,
+              y: boss.location.y + config.yOffset,
+              z: boss.location.z + Math.sin(angle) * radius,
+            };
+            dimension.spawnEntity(config.minionType, spawn);
+          }
           dimension.playSound(config.sound, boss.location, { volume: 1.0, pitch: config.pitch });
         } catch (error) {
-          // ignore
+          warnOnce("boss_minion", error);
         }
       }
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Interval task: Hornet and Antlion ranged attacks + Antlion contact damage (10 ticks)
+// ---------------------------------------------------------------------------
 
 function tickShooters(now) {
   for (const dimensionId of DIMENSIONS) {
@@ -428,33 +557,183 @@ function tickShooters(now) {
       continue;
     }
     for (const config of SHOOTERS) {
-      for (const mob of dimension.getEntities({ type: config.type })) {
-        const target = nearestPlayer(dimension, mob.location, config.maxRange);
-        if (!target || target.distance < config.minRange) {
-          continue;
-        }
-        const next = nextShotTick.get(mob.id);
-        if (next !== undefined && now < next) {
-          continue;
-        }
-        nextShotTick.set(mob.id, now + config.cooldownMin + Math.random() * (config.cooldownMax - config.cooldownMin));
-        const origin = { x: mob.location.x, y: mob.location.y + config.yOffset, z: mob.location.z };
-        const aim = { x: target.player.location.x, y: target.player.location.y + config.aimHeight, z: target.player.location.z };
-        // Move the spawn point toward the target so the projectile clears the shooter.
-        const dx = aim.x - origin.x;
-        const dz = aim.z - origin.z;
-        const flat = Math.hypot(dx, dz) || 1;
-        const spawn = { x: origin.x + (dx / flat) * config.forward, y: origin.y, z: origin.z + (dz / flat) * config.forward };
-        const lift = Math.min(0.25, config.lift + target.distance * 0.015);
+      let mobs;
+      try {
+        mobs = dimension.getEntities({ type: config.type });
+      } catch (error) {
+        warnOnce("shooter_query", error);
+        continue;
+      }
+      for (const mob of mobs) {
         try {
+          const target = nearestPlayer(dimension, mob.location, config.maxRange);
+          if (!target) {
+            continue;
+          }
+          const aim = {
+            x: target.player.location.x,
+            y: target.player.location.y + config.aimHeight,
+            z: target.player.location.z,
+          };
+          // Antlion contact damage.
+          if (config.contactDamage > 0 && target.distance <= config.contactRange) {
+            const key = mob.id + "|contact";
+            const nextHit = nextContactTick.get(key);
+            if (nextHit === undefined || now >= nextHit) {
+              nextContactTick.set(key, now + 20);
+              target.player.applyDamage(config.contactDamage, { cause: "entityAttack", damagingEntity: mob });
+            }
+          }
+          if (target.distance < config.minRange) {
+            continue;
+          }
+          const next = nextShotTick.get(mob.id);
+          if (next !== undefined && now < next) {
+            continue;
+          }
+          nextShotTick.set(mob.id, now + config.cooldownMin + Math.random() * (config.cooldownMax - config.cooldownMin));
+          const origin = { x: mob.location.x, y: mob.location.y + config.yOffset, z: mob.location.z };
+          const dx = aim.x - origin.x;
+          const dz = aim.z - origin.z;
+          const flat = Math.hypot(dx, dz) || 1;
+          const spawn = { x: origin.x + (dx / flat) * config.forward, y: origin.y, z: origin.z + (dz / flat) * config.forward };
+          const lift = Math.min(0.25, config.lift + target.distance * 0.015);
+          if (config.faceTarget) {
+            try {
+              mob.teleport(mob.location, { facingLocation: aim });
+            } catch (error) {
+              // ignore facing errors
+            }
+          }
           shootProjectile(dimension, config.projectile, spawn, aim, config.speed, lift);
         } catch (error) {
-          // ignore
+          warnOnce("shooter_fire", error);
         }
       }
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Interval task: script-driven flyer chase (2 ticks)
+// ---------------------------------------------------------------------------
+
+function blockPassable(dimension, x, y, z) {
+  const block = dimension.getBlock({ x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) });
+  if (!block) {
+    return true;
+  }
+  return block.isAir || block.isLiquid || PASSABLE_BLOCKS.has(block.typeId);
+}
+
+function canOccupy(dimension, pos, width, height) {
+  const half = width > 1.0 ? width / 2 - 0.15 : 0;
+  const offsets = half > 0 ? [-half, 0, half] : [0];
+  const heights = height > 1.0 ? [0.25, height * 0.5, height - 0.25] : [0.25, Math.max(0.3, height - 0.15)];
+  for (const ox of offsets) {
+    for (const oz of offsets) {
+      for (const dy of heights) {
+        if (!blockPassable(dimension, pos.x + ox, pos.y + dy, pos.z + oz)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+function tryMoveFlyer(dimension, entity, config, dir, step, aim) {
+  const base = entity.location;
+  const candidates = [
+    { x: base.x + dir.x * step, y: base.y + dir.y * step, z: base.z + dir.z * step },
+    { x: base.x, y: base.y + Math.max(0.25, step * 1.3), z: base.z },
+    { x: base.x + dir.x * step, y: base.y, z: base.z + dir.z * step },
+  ];
+  for (const next of candidates) {
+    if (!canOccupy(dimension, next, config.width, config.height)) {
+      continue;
+    }
+    try {
+      entity.teleport(next, { facingLocation: aim });
+      return true;
+    } catch (error) {
+      // try the next candidate
+    }
+  }
+  return false;
+}
+
+function tickFlyers(now) {
+  for (const dimensionId of DIMENSIONS) {
+    let dimension;
+    try {
+      dimension = world.getDimension(dimensionId);
+    } catch (error) {
+      continue;
+    }
+    for (const config of FLYERS) {
+      let mobs;
+      try {
+        mobs = dimension.getEntities({ type: config.type });
+      } catch (error) {
+        warnOnce("flyer_query", error);
+        continue;
+      }
+      for (const mob of mobs) {
+        try {
+          const target = nearestPlayer(dimension, mob.location, config.radius);
+          if (!target) {
+            continue;
+          }
+          const aim = {
+            x: target.player.location.x,
+            y: target.player.location.y + config.aim,
+            z: target.player.location.z,
+          };
+          const dx = aim.x - mob.location.x;
+          const dy = aim.y - mob.location.y;
+          const dz = aim.z - mob.location.z;
+          const distance = Math.hypot(dx, dy, dz) || 1;
+          const dir = { x: dx / distance, y: dy / distance, z: dz / distance };
+
+          // Contact damage.
+          if (target.distance <= config.reach) {
+            const key = mob.id + "|hit";
+            const nextHit = nextContactTick.get(key);
+            if (nextHit === undefined || now >= nextHit) {
+              nextContactTick.set(key, now + config.cooldown);
+              let damage = config.damage;
+              if (config.phaseTwoDamage) {
+                const variant = mob.getComponent("minecraft:variant");
+                if (variant && variant.value === 1) {
+                  damage = config.phaseTwoDamage;
+                }
+              }
+              target.player.applyDamage(damage, { cause: "entityAttack", damagingEntity: mob });
+            }
+          }
+
+          // Move toward the player unless already in reach.
+          if (target.distance > config.reach) {
+            tryMoveFlyer(dimension, mob, config, dir, config.step, aim);
+          } else {
+            try {
+              mob.teleport(mob.location, { facingLocation: aim });
+            } catch (error) {
+              // ignore facing errors
+            }
+          }
+        } catch (error) {
+          warnOnce("flyer_" + config.type, error);
+        }
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Interval task: Shield dash hit detection (2 ticks)
+// ---------------------------------------------------------------------------
 
 function tickDashes(now) {
   for (const [playerId, dash] of dashState) {
@@ -501,130 +780,174 @@ function tickDashes(now) {
 }
 
 // ---------------------------------------------------------------------------
-// Event wiring
+// Interval and subscription registration (guarded, intervals first)
 // ---------------------------------------------------------------------------
 
-system.beforeEvents.startup.subscribe((event) => {
-  const registry = event.itemComponentRegistry;
-  if (!registry) {
-    console.warn("[terraria_mobs] itemComponentRegistry is unavailable");
-    return;
+function startLoop(key, intervalTicks, fn) {
+  try {
+    system.runInterval(() => {
+      try {
+        fn(system.currentTick);
+      } catch (error) {
+        warnOnce(key, error);
+      }
+    }, intervalTicks);
+  } catch (error) {
+    warnOnce("loop:" + key, error);
   }
-  registry.registerCustomComponent("terraria:boss_summon", {
-    onUse(useEvent) {
-      trySummonBoss(useEvent.source, useEvent.itemStack);
-    },
-  });
-  registry.registerCustomComponent("terraria:slime_staff", {
-    onUse(useEvent) {
-      useSlimeStaff(useEvent.source, useEvent.itemStack);
-    },
-  });
-  registry.registerCustomComponent("terraria:poison_dart", {
-    onUse(useEvent) {
-      throwPoisonDart(useEvent.source, useEvent.itemStack);
-    },
+}
+
+function listen(key, register) {
+  try {
+    register();
+  } catch (error) {
+    warnOnce("listen:" + key, error);
+  }
+}
+
+console.info("[terraria_mobs] script loaded v" + VERSION);
+
+startLoop("players", 10, tickPlayers);
+startLoop("boss_minions", 20, tickBossMinions);
+startLoop("shooters", 10, tickShooters);
+startLoop("flyers", 2, tickFlyers);
+startLoop("dashes", 2, tickDashes);
+
+listen("startup", () => {
+  system.beforeEvents.startup.subscribe((event) => {
+    const registry = event.itemComponentRegistry;
+    if (!registry) {
+      warnOnce("startup_registry", "itemComponentRegistry is unavailable");
+      return;
+    }
+    registry.registerCustomComponent("terraria:boss_summon", {
+      onUse(useEvent) {
+        trySummonBoss(useEvent.source, useEvent.itemStack);
+      },
+    });
+    registry.registerCustomComponent("terraria:slime_staff", {
+      onUse(useEvent) {
+        useSlimeStaff(useEvent.source, useEvent.itemStack);
+      },
+    });
+    registry.registerCustomComponent("terraria:poison_dart", {
+      onUse(useEvent) {
+        throwPoisonDart(useEvent.source, useEvent.itemStack);
+      },
+    });
   });
 });
 
 // Fallback trigger if a custom component does not fire (guards prevent duplicates).
-world.afterEvents.itemUse.subscribe((event) => {
-  const id = event.itemStack ? event.itemStack.typeId : "";
-  if (SUMMON_ITEMS[id]) {
-    trySummonBoss(event.source, event.itemStack);
-  } else if (id === IDS.slimeStaff) {
-    useSlimeStaff(event.source, event.itemStack);
-  } else if (id === IDS.poisonDart) {
-    throwPoisonDart(event.source, event.itemStack);
-  }
+listen("itemUse", () => {
+  world.afterEvents.itemUse.subscribe((event) => {
+    const id = event.itemStack ? event.itemStack.typeId : "";
+    if (SUMMON_ITEMS[id]) {
+      trySummonBoss(event.source, event.itemStack);
+    } else if (id === IDS.slimeStaff) {
+      useSlimeStaff(event.source, event.itemStack);
+    } else if (id === IDS.poisonDart) {
+      throwPoisonDart(event.source, event.itemStack);
+    }
+  });
 });
 
 // Binoculars: hold use to zoom in, release to reset.
-world.afterEvents.itemStartUse.subscribe((event) => {
-  if (event.itemStack && event.itemStack.typeId === IDS.binoculars) {
-    zoomIn(event.source);
-  }
+listen("itemStartUse", () => {
+  world.afterEvents.itemStartUse.subscribe((event) => {
+    if (event.itemStack && event.itemStack.typeId === IDS.binoculars) {
+      zoomIn(event.source);
+    }
+  });
 });
-world.afterEvents.itemReleaseUse.subscribe((event) => {
-  if (event.source) {
-    zoomOut(event.source);
-  }
+listen("itemReleaseUse", () => {
+  world.afterEvents.itemReleaseUse.subscribe((event) => {
+    if (event.source) {
+      zoomOut(event.source);
+      if (event.itemStack && event.itemStack.typeId === IDS.stingerBow) {
+        fireStingerBow(event.source, event.useDuration);
+      }
+    }
+  });
 });
-world.afterEvents.itemStopUse.subscribe((event) => {
-  if (event.source) {
-    zoomOut(event.source);
-  }
+listen("itemStopUse", () => {
+  world.afterEvents.itemStopUse.subscribe((event) => {
+    if (event.source) {
+      zoomOut(event.source);
+      if (event.itemStack && event.itemStack.typeId === IDS.stingerBow) {
+        fireStingerBow(event.source, event.useDuration);
+      }
+    }
+  });
 });
 
 // Shield of Cthulhu: double-tap Jump while holding the shield to dash.
-world.afterEvents.playerButtonInput.subscribe((event) => {
-  if (event.button !== InputButton.Jump || event.newButtonState !== ButtonState.Pressed) {
-    return;
-  }
-  const player = event.player;
-  if (!isHolding(player, IDS.shield)) {
-    lastShieldTap.delete(player.id);
-    return;
-  }
-  const now = system.currentTick;
-  const last = lastShieldTap.get(player.id);
-  lastShieldTap.set(player.id, now);
-  if (last !== undefined && now - last <= 8) {
-    lastShieldTap.delete(player.id);
-    startDash(player, now);
-  }
+listen("playerButtonInput", () => {
+  world.afterEvents.playerButtonInput.subscribe((event) => {
+    if (event.button !== InputButton.Jump || event.newButtonState !== ButtonState.Pressed) {
+      return;
+    }
+    const player = event.player;
+    if (!isHolding(player, IDS.shield)) {
+      lastShieldTap.delete(player.id);
+      return;
+    }
+    const now = system.currentTick;
+    const last = lastShieldTap.get(player.id);
+    lastShieldTap.set(player.id, now);
+    if (last !== undefined && now - last <= 8) {
+      lastShieldTap.delete(player.id);
+      startDash(player, now);
+    }
+  });
 });
 
 // Poison Dart: poison the entity it hits.
-world.afterEvents.projectileHitEntity.subscribe((event) => {
-  if (!event.projectile || event.projectile.typeId !== IDS.poisonDartProjectile) {
-    return;
-  }
-  try {
-    const info = event.getEntityHit();
-    const target = info ? info.entity : undefined;
-    if (target) {
-      target.addEffect("poison", 60, { amplifier: 0 });
+listen("projectileHitEntity", () => {
+  world.afterEvents.projectileHitEntity.subscribe((event) => {
+    try {
+      if (!event.projectile || event.projectile.typeId !== IDS.poisonDartProjectile) {
+        return;
+      }
+      const info = event.getEntityHit();
+      const target = info ? info.entity : undefined;
+      if (target) {
+        target.addEffect("poison", 60, { amplifier: 0 });
+      }
+    } catch (error) {
+      warnOnce("dart_poison", error);
     }
-  } catch (error) {
-    // ignore
-  }
+  });
 });
 
 // Eye of Cthulhu: phase 2 at 50% HP.
-world.afterEvents.entityHealthChanged.subscribe((event) => {
-  const { entity, oldValue, newValue } = event;
-  if (!entity || entity.typeId !== IDS.eyeOfCthulhu) {
-    return;
-  }
-  if (oldValue > 100 && newValue <= 100 && newValue > 0) {
+listen("entityHealthChanged", () => {
+  world.afterEvents.entityHealthChanged.subscribe((event) => {
     try {
-      entity.triggerEvent("terraria:phase_two");
-      entity.dimension.playSound("mob.phantom.swoop", entity.location, { volume: 1.0, pitch: 0.7 });
+      const { entity, oldValue, newValue } = event;
+      if (!entity || entity.typeId !== IDS.eyeOfCthulhu) {
+        return;
+      }
+      if (oldValue > 100 && newValue <= 100 && newValue > 0) {
+        entity.triggerEvent("terraria:phase_two");
+        entity.dimension.playSound("mob.phantom.swoop", entity.location, { volume: 1.0, pitch: 0.7 });
+      }
     } catch (error) {
-      console.warn("[terraria_mobs] phase two failed: " + error);
+      warnOnce("phase_two", error);
     }
-  }
+  });
 });
 
-world.afterEvents.playerLeave.subscribe((event) => {
-  const id = event.playerId;
-  zoomed.delete(id);
-  lastSummonTick.delete(id);
-  lastStaffTick.delete(id);
-  lastDartTick.delete(id);
-  lastShieldTap.delete(id);
-  nextDashTick.delete(id);
-  dashState.delete(id);
+listen("playerLeave", () => {
+  world.afterEvents.playerLeave.subscribe((event) => {
+    const id = event.playerId;
+    zoomed.delete(id);
+    lastSummonTick.delete(id);
+    lastStaffTick.delete(id);
+    lastDartTick.delete(id);
+    lastBowTick.delete(id);
+    lastShieldTap.delete(id);
+    nextDashTick.delete(id);
+    dashState.delete(id);
+  });
 });
-
-system.runInterval(() => {
-  const now = system.currentTick;
-  tickPlayers(now);
-  tickBossMinions(now);
-  tickShooters(now);
-}, 10);
-
-system.runInterval(() => {
-  tickDashes(system.currentTick);
-}, 2);

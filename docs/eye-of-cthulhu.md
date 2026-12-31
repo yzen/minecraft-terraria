@@ -28,9 +28,10 @@ white eyeball with a blue iris (phase 1) and the same eye with a wide toothy mou
   servants (cap 6 nearby).
 - **Phase 2 (script)**: when health crosses 100 HP, the pack script triggers
   `terraria:phase_two`. The render controller swaps to the phase 2 texture (open fanged mouth),
-  damage rises to 7, and movement speed rises from 0.45 to 0.55.
-- **Chase**: Vex-style flight (`physics` without gravity or collision + `behavior.charge_attack`).
-  The eye homes at the player and deals contact damage.
+  and contact damage rises to 7.
+- **Chase and contact damage (script)**: flies toward the nearest player within 40 blocks with
+  block collision checks (no wall phasing). Contact damage 5 in phase 1 and 7 in phase 2, with a
+  1 s cooldown.
 
 ## Drops
 

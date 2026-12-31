@@ -30,7 +30,7 @@ and red, green, and blue gems.
 - **Summon Blue Slimes** (script): every 10 s when a player is within 16 blocks, spawns 2 Blue Slimes
   (cap 6 nearby) with a slime sound.
 - **Slime hop AI**: calm jump delay 0.5–1.5 s, aggressive jump delay 0.2–0.6 s.
-- **Royal Gel**: Blue Slime, Green Slime, and King Slime ignore players who carry Royal Gel.
+- **Royal Gel**: King Slime is always hostile. Royal Gel only pacifies Blue Slime and Green Slime.
 
 ## Drops
 

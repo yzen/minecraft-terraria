@@ -20,10 +20,7 @@
       "scripts": {
         "animate": [
           "bob",
-          "arm_sway",
-          {
-            "lunge": "query.has_target"
-          }
+          "arm_sway"
         ]
       },
       "render_controllers": [

@@ -57,19 +57,9 @@
         "damage_per_tick": 8,
         "damage_range": 0.4,
         "entity_filter": {
-          "all_of": [
-            {
-              "test": "is_family",
-              "subject": "other",
-              "value": "player"
-            },
-            {
-              "test": "has_tag",
-              "subject": "other",
-              "operator": "!=",
-              "value": "royal_gel"
-            }
-          ]
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
         }
       },
       "minecraft:movement": {
@@ -153,19 +143,9 @@
         "entity_types": [
           {
             "filters": {
-              "all_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "player"
-                },
-                {
-                  "test": "has_tag",
-                  "subject": "other",
-                  "operator": "!=",
-                  "value": "royal_gel"
-                }
-              ]
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
             },
             "max_dist": 32
           }

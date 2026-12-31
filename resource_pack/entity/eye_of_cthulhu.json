@@ -21,10 +21,7 @@
       "scripts": {
         "animate": [
           "hover",
-          "tendrils",
-          {
-            "lunge": "query.has_target"
-          }
+          "tendrils"
         ]
       },
       "render_controllers": [

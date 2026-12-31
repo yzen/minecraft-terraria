@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.3.0] - 2026-12-31
+
+Second device test fix pass (see `PLAN-v1.3.md`).
+
+### Changed
+- Flyers (Demon Eye, Cave Bat, Eater of Souls, Crimera, Hornet, Servant of Cthulhu, Eye of Cthulhu) are fully script-driven: they attack on sight, fly toward the nearest player with block collision checks (no wall phasing), and deal contact damage with a 1 s cooldown. Entity JSON keeps stats, loot, physics (`has_gravity: false`, `has_collision: true`), and boss data only.
+- Antlion is stationary: movement, navigation, and stroll behaviors are removed. The script turns it toward the player, fires sand balls, and applies contact damage within 1.4 blocks.
+- Stinger Bow is script-driven: `minecraft:shooter` removed from the item. On release the script fires Stinger Arrows first, then Poison Darts, along the view direction with charge-based speed, and consumes one ammo item.
+- Friendly Slime targets family `monster` only (single filter); faster jump delay [0.2, 0.5].
+- King Slime is always hostile; Royal Gel filter removed from King Slime (kept on Blue Slime and Green Slime).
+- Biome generation weight raised to 2 for `terraria:corruption` (medium) and `terraria:crimson` (warm).
+- Client entities: lunge condition removed from script-flown mobs.
+
+### Added
+- Script hardening: each subsystem runs in its own guarded interval (players, boss minions, shooters, flyers, dashes), every subscription is guarded, errors log once to the Content Log, and the script logs `[terraria_mobs] script loaded v1.3.0` on load.
+
+### Fixed
+- Hornet stinger shots and Antlion sand ball shots no longer depend on JSON target acquisition or JSON ranged attack.
+- Stinger Bow projectiles no longer drop straight down.
+- Flyers no longer pass through walls.
+
 ## [1.2.0] - 2026-12-30
 
 World and model pass from the v1.1 plan (WP4 and WP5).

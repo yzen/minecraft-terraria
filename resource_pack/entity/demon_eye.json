@@ -3,9 +3,15 @@
   "minecraft:client_entity": {
     "description": {
       "identifier": "terraria:demon_eye",
-      "materials": { "default": "entity" },
-      "textures": { "default": "textures/entity/demon_eye" },
-      "geometry": { "default": "geometry.demon_eye" },
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/demon_eye"
+      },
+      "geometry": {
+        "default": "geometry.demon_eye"
+      },
       "animations": {
         "bob": "animation.demon_eye.bob",
         "tail": "animation.demon_eye.tail",
@@ -14,11 +20,12 @@
       "scripts": {
         "animate": [
           "bob",
-          "tail",
-          { "lunge": "query.has_target" }
+          "tail"
         ]
       },
-      "render_controllers": ["controller.render.demon_eye"],
+      "render_controllers": [
+        "controller.render.demon_eye"
+      ],
       "spawn_egg": {
         "base_color": "#E6E6E6",
         "overlay_color": "#B52525"

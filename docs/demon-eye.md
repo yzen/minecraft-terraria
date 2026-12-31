@@ -43,8 +43,9 @@ Spawns at least 24 blocks from the player.
   (`docs/art-style.md`).
 - Material: `entity` (opaque).
 - Animations: `bob` (hover), `tail` (sway), `lunge` (active with `query.has_target`).
-- Movement: Vex-style flight (`physics` without gravity or collision + `behavior.charge_attack`).
-  The eye homes straight at the player and deals contact damage.
+- Movement and attack (script): attacks on sight. Flies toward the nearest player within 20 blocks
+  with block collision checks (never passes through walls), climbing over obstacles. Contact damage 4
+  with a 1 s cooldown.
 - Sounds: phantom sounds at low pitch (`resource_pack/sounds.json`).
 
 ## Commands
