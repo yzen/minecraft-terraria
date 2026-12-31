@@ -1,7 +1,20 @@
 # v1.1 Fix Plan — from iOS device test feedback
 
-Status: planned (2026-12-30). Input: user test of v1.0.0 on iOS.
+Status: WP1, WP2, WP3, WP6 shipped in v1.1.0 (2026-12-30). WP4 (3D remodels) and WP5 (biomes) are next for v1.2.0.
+Input: user test of v1.0.0 on iOS.
 CI note: GitHub incident is over. `v1.0.0` release and dev artifacts are built on GitHub.
+
+### Progress
+- [x] WP1.1 Flyer chase (Vex-style flight)
+- [x] WP1.2 Ranged attacks (script projectiles for Hornet and Antlion)
+- [x] WP1.3 Boss minions via script
+- [x] WP1.4 Friendly slime + Slime Staff
+- [x] WP2 Depth Meter, Royal Gel, Binoculars, Shield guard + dash
+- [x] WP3 Goggles, Sunglasses, Poison Dart, Stinger Bow + Arrow, Asphalt, Demonite gear
+- [x] WP6 Validation updates, generators, docs, v1.1.0 release
+- [ ] WP4 3D remodels (Eater of Souls, Crimera, Antlion, Eye of Cthulhu) — v1.2.0
+- [ ] WP5 Corruption and Crimson biomes — v1.2.0
+- [ ] WP6 v1.2.0 verification and release
 
 Legend: **S** = small (1-2 files, low risk), **M** = medium, **L** = large (new models, script systems, or generation).
 

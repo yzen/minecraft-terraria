@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:poison_dart_projectile",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/poison_dart_projectile"
+      },
+      "geometry": {
+        "default": "geometry.poison_dart_projectile"
+      },
+      "render_controllers": [
+        "controller.render.poison_dart_projectile"
+      ]
+    }
+  }
+}

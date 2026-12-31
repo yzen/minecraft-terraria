@@ -43,8 +43,8 @@ Spawns at least 24 blocks from the player.
   (`docs/art-style.md`).
 - Material: `entity` (opaque).
 - Animations: `bob` (hover), `tail` (sway), `lunge` (active with `query.has_target`).
-- Movement: `navigation.hover` + `movement.hover` + `behavior.random_hover` for flight,
-  `behavior.melee_attack` with `track_target` for the chase.
+- Movement: Vex-style flight (`physics` without gravity or collision + `behavior.charge_attack`).
+  The eye homes straight at the player and deals contact damage.
 - Sounds: phantom sounds at low pitch (`resource_pack/sounds.json`).
 
 ## Commands

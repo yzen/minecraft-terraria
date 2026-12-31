@@ -4,31 +4,31 @@
     "name": "Terraria Mobs — Behavior Pack",
     "description": "Terraria enemies for Minecraft Bedrock: AI, spawn rules, loot, items, and recipes.",
     "uuid": "4A2E9142-5B99-40AC-B14C-6DD7011346CE",
-    "version": [1, 0, 0],
-    "min_engine_version": [1, 21, 0]
+    "version": [1, 1, 0],
+    "min_engine_version": [1, 26, 0]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "7C982A7D-A90E-4D79-B29C-64D84F040CAF",
-      "version": [1, 0, 0]
+      "version": [1, 1, 0]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "ED6E71B4-2584-4C07-9E0F-135356C077F1",
-      "version": [1, 0, 0],
+      "version": [1, 1, 0],
       "entry": "scripts/main.js"
     }
   ],
   "dependencies": [
     {
       "uuid": "7AE8241E-3E7D-4BE3-BADE-27339BCBF993",
-      "version": [1, 0, 0]
+      "version": [1, 1, 0]
     },
     {
       "module_name": "@minecraft/server",
-      "version": "1.11.0"
+      "version": "2.0.0"
     }
   ]
 }

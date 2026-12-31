@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.0",
+  "format_version": "1.26.0",
   "minecraft:entity": {
     "description": {
       "identifier": "terraria:king_slime",
@@ -9,38 +9,91 @@
     },
     "component_groups": {
       "terraria:calm": {
-        "minecraft:movement.jump": { "jump_delay": [0.5, 1.5] }
+        "minecraft:movement.jump": {
+          "jump_delay": [
+            0.5,
+            1.5
+          ]
+        }
       },
       "terraria:aggressive": {
-        "minecraft:movement.jump": { "jump_delay": [0.2, 0.6] }
+        "minecraft:movement.jump": {
+          "jump_delay": [
+            0.2,
+            0.6
+          ]
+        }
       }
     },
     "components": {
       "minecraft:type_family": {
-        "family": ["king_slime", "slime", "boss", "monster", "mob"]
+        "family": [
+          "king_slime",
+          "slime",
+          "boss",
+          "monster",
+          "mob"
+        ]
       },
       "minecraft:boss": {
         "should_darken_sky": false,
         "hud_range": 55,
         "name": "King Slime",
-        "health_range": { "min": 0, "max": 150 }
+        "health_range": {
+          "min": 0,
+          "max": 150
+        }
       },
-      "minecraft:health": { "value": 150, "max": 150 },
-      "minecraft:attack": { "damage": 8 },
+      "minecraft:health": {
+        "value": 150,
+        "max": 150
+      },
+      "minecraft:attack": {
+        "damage": 8
+      },
       "minecraft:area_attack": {
         "cause": "entity_attack",
         "damage_cooldown": 0.5,
         "damage_per_tick": 8,
         "damage_range": 0.4,
-        "entity_filter": { "test": "is_family", "subject": "other", "value": "player" }
+        "entity_filter": {
+          "all_of": [
+            {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
+            {
+              "test": "has_tag",
+              "subject": "other",
+              "operator": "!=",
+              "value": "royal_gel"
+            }
+          ]
+        }
       },
-      "minecraft:movement": { "value": 0.3 },
-      "minecraft:movement.jump": { "jump_delay": [0.5, 1.5] },
+      "minecraft:movement": {
+        "value": 0.3
+      },
+      "minecraft:movement.jump": {
+        "jump_delay": [
+          0.5,
+          1.5
+        ]
+      },
       "minecraft:jump.static": {},
-      "minecraft:scale": { "value": 0.75 },
-      "minecraft:collision_box": { "width": 2.4, "height": 2.2 },
+      "minecraft:scale": {
+        "value": 0.75
+      },
+      "minecraft:collision_box": {
+        "width": 2.4,
+        "height": 2.2
+      },
       "minecraft:physics": {},
-      "minecraft:pushable": { "is_pushable": true, "is_pushable_by_piston": true },
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
       "minecraft:can_climb": {},
       "minecraft:navigation.walk": {
         "can_path_over_water": true,
@@ -49,17 +102,35 @@
         "can_pass_doors": true,
         "can_open_doors": false
       },
-      "minecraft:breathable": { "suffocate_time": 0, "total_supply": 15 },
-      "minecraft:nameable": { "always_show": true, "allow_name_tag_renaming": true },
-      "minecraft:loot": { "table": "loot_tables/entities/king_slime.json" },
-      "minecraft:experience_reward": { "on_death": "query.last_hit_by_player ? 50 : 0" },
-      "minecraft:ambient_sound_interval": { "event_name": "ambient", "range": 1.0, "value": 8.0 },
+      "minecraft:breathable": {
+        "suffocate_time": 0,
+        "total_supply": 15
+      },
+      "minecraft:nameable": {
+        "always_show": true,
+        "allow_name_tag_renaming": true
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/king_slime.json"
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 50 : 0"
+      },
+      "minecraft:ambient_sound_interval": {
+        "event_name": "ambient",
+        "range": 1.0,
+        "value": 8.0
+      },
       "minecraft:conditional_bandwidth_optimization": {},
       "minecraft:teleport": {
         "random_teleports": true,
         "max_random_teleport_time": 14,
         "min_random_teleport_time": 6,
-        "random_teleport_cube": [24, 8, 24],
+        "random_teleport_cube": [
+          24,
+          8,
+          24
+        ],
         "target_distance": 12,
         "target_teleport_chance": 0.5,
         "light_teleport_chance": 0.0
@@ -72,60 +143,75 @@
         "event": "terraria:become_calm",
         "target": "self"
       },
-      "minecraft:behavior.slime_float": { "priority": 1 },
+      "minecraft:behavior.slime_float": {
+        "priority": 1
+      },
       "minecraft:behavior.nearest_attackable_target": {
         "priority": 2,
         "must_see": true,
         "reselect_targets": true,
         "entity_types": [
           {
-            "filters": { "test": "is_family", "subject": "other", "value": "player" },
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "has_tag",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "royal_gel"
+                }
+              ]
+            },
             "max_dist": 32
           }
         ]
       },
-      "minecraft:behavior.slime_attack": { "priority": 3 },
-      "minecraft:behavior.summon_entity": {
-        "priority": 4,
-        "summon_choices": [
-          {
-            "cast_duration": 0.5,
-            "particle_color": "#4E88FF",
-            "cooldown_time": 10,
-            "max_activation_range": 16,
-            "min_activation_range": 0,
-            "weight": 1,
-            "start_sound_event": "cast.spell",
-            "sequence": [
-              {
-                "base_delay": 0.5,
-                "entity_type": "terraria:blue_slime",
-                "shape": "circle",
-                "num_entities_spawned": 2,
-                "summon_cap_radius": 16,
-                "size": 2,
-                "sound_event": "prepare.summon",
-                "summon_cap": 4,
-                "target": "self"
-              }
-            ]
-          }
-        ]
+      "minecraft:behavior.slime_attack": {
+        "priority": 3
       },
-      "minecraft:behavior.slime_random_direction": { "priority": 5 },
-      "minecraft:behavior.slime_keep_on_jumping": { "priority": 6 }
+      "minecraft:behavior.slime_random_direction": {
+        "priority": 5
+      },
+      "minecraft:behavior.slime_keep_on_jumping": {
+        "priority": 6
+      }
     },
     "events": {
       "terraria:become_aggressive": {
-        "add": { "component_groups": ["terraria:aggressive"] },
-        "remove": { "component_groups": ["terraria:calm"] }
+        "add": {
+          "component_groups": [
+            "terraria:aggressive"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "terraria:calm"
+          ]
+        }
       },
       "terraria:become_calm": {
-        "add": { "component_groups": ["terraria:calm"] },
-        "remove": { "component_groups": ["terraria:aggressive"] }
+        "add": {
+          "component_groups": [
+            "terraria:calm"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "terraria:aggressive"
+          ]
+        }
       },
       "minecraft:entity_spawned": {
-        "add": { "component_groups": ["terraria:calm"] }
+        "add": {
+          "component_groups": [
+            "terraria:calm"
+          ]
+        }
       }
     }
   }

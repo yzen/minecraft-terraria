@@ -27,9 +27,10 @@ and red, green, and blue gems.
 
 - **Boss bar**: `King Slime`, 0–150 HP, HUD range 55. The sky does not darken.
 - **Teleport**: random teleports every 6–14 s and a 50% chance to teleport near its target.
-- **Summon Blue Slimes**: every 10 s when a player is within 16 blocks, spawns 2 Blue Slimes
-  (cap 4 nearby).
+- **Summon Blue Slimes** (script): every 10 s when a player is within 16 blocks, spawns 2 Blue Slimes
+  (cap 6 nearby) with a slime sound.
 - **Slime hop AI**: calm jump delay 0.5–1.5 s, aggressive jump delay 0.2–0.6 s.
+- **Royal Gel**: Blue Slime, Green Slime, and King Slime ignore players who carry Royal Gel.
 
 ## Drops
 

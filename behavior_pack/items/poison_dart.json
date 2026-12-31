@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "terraria:poison_dart",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "poison_dart",
+      "minecraft:display_name": {
+        "value": "Poison Dart"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:custom_components": [
+        "terraria:poison_dart"
+      ]
+    }
+  }
+}

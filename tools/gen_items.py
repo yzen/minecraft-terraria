@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Generate 16x16 item icons and resource_pack/textures/item_texture.json.
+"""Generate item icons and resource_pack/textures/item_texture.json.
 
 Sprite grids and sampled palettes: tools/item_sprites.py (Terraria item sprites).
-Gel keeps its inline grid (same source: the Terraria Gel sprite).
+Gel and Demonite Boots use inline grids (Gel: Terraria Gel sprite; boots: Shadow palette).
+Icons are 16x16 unless the sprite sets "canvas": 32 (for example the 25x25 Light's Bane).
 """
 
 from __future__ import annotations
@@ -42,22 +43,48 @@ GEL_PALETTE = {
     "E": "#3A72FF",  # highlight
 }
 
+# Demonite Boots (no standalone Shadow boots sprite in Terraria; drawn in the Shadow palette).
+BOOTS_PALETTE = {
+    "0": "#09091A",  # outline
+    "1": "#2E2C62",  # body
+    "2": "#5B51A7",  # highlight
+    "3": "#1D0C20",  # sole
+}
+BOOTS = [
+    "................",
+    "................",
+    "................",
+    "..0110....0110..",
+    ".011110..011110.",
+    ".012210..012210.",
+    ".012210..012210.",
+    ".011110..011110.",
+    ".011110..011110.",
+    ".011110..011110.",
+    ".011110..011110.",
+    ".033330..033330.",
+    ".000000..000000.",
+    "................",
+    "................",
+    "................",
+]
+
 ICON_SIZE = 16
 
 
-def paint_grid(rows: list[str], palette: dict[str, str], crop_top: bool = False) -> Canvas:
-    """Paint a logical sprite grid centered on a transparent 16x16 icon canvas."""
-    if len(rows) > ICON_SIZE:
+def paint_grid(rows: list[str], palette: dict[str, str], canvas_size: int = ICON_SIZE, crop_top: bool = False) -> Canvas:
+    """Paint a logical sprite grid centered on a transparent icon canvas."""
+    if len(rows) > canvas_size:
         if not crop_top:
-            raise ValueError(f"sprite has {len(rows)} rows; does not fit {ICON_SIZE}x{ICON_SIZE}")
-        rows = rows[len(rows) - ICON_SIZE:]
+            raise ValueError(f"sprite has {len(rows)} rows; does not fit {canvas_size}x{canvas_size}")
+        rows = rows[len(rows) - canvas_size:]
     width = len(rows[0])
-    if width > ICON_SIZE:
-        raise ValueError(f"sprite is {width} wide; does not fit {ICON_SIZE}x{ICON_SIZE}")
+    if width > canvas_size:
+        raise ValueError(f"sprite is {width} wide; does not fit {canvas_size}x{canvas_size}")
     colors = {sym: hex_rgba(value) for sym, value in palette.items()}
-    canvas = Canvas(ICON_SIZE, ICON_SIZE)
-    off_x = (ICON_SIZE - width) // 2
-    off_y = (ICON_SIZE - len(rows)) // 2
+    canvas = Canvas(canvas_size, canvas_size)
+    off_x = (canvas_size - width) // 2
+    off_y = (canvas_size - len(rows)) // 2
     for y, line in enumerate(rows):
         if len(line) != width:
             raise ValueError(f"sprite row {y} has {len(line)} chars, expected {width}")
@@ -71,9 +98,13 @@ def paint_grid(rows: list[str], palette: dict[str, str], crop_top: bool = False)
 
 
 def main() -> None:
-    icons = {"gel": paint_grid(GEL, GEL_PALETTE)}
+    icons = {
+        "gel": paint_grid(GEL, GEL_PALETTE),
+        "demonite_boots": paint_grid(BOOTS, BOOTS_PALETTE),
+    }
     for key, sprite in SPRITES.items():
-        icons[key] = paint_grid(sprite["rows"], sprite["palette"], crop_top=True)
+        size = sprite.get("canvas", ICON_SIZE)
+        icons[key] = paint_grid(sprite["rows"], sprite["palette"], canvas_size=size, crop_top=(size == ICON_SIZE))
 
     for key, canvas in icons.items():
         canvas.save(RP / "textures" / "items" / f"{key}.png")

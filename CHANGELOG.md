@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.1.0] - 2026-12-30
+
+Combat, item mechanics, and gear pass from the first iOS device test of v1.0.0.
+
+### Changed
+- Script API moved to stable `@minecraft/server` 2.0.0. Packs now require Bedrock 1.26+ (`min_engine_version` [1, 26, 0], entities format 1.26.0).
+- Flyers (Demon Eye, Cave Bat, Eater of Souls, Crimera, Hornet, Servant of Cthulhu, Eye of Cthulhu) use Vex-style flight: no gravity, no collision, `behavior.charge_attack`.
+- Boss minions moved from `behavior.summon_entity` to the script: King Slime spawns 2 Blue Slimes every 10 s (cap 6); Eye of Cthulhu spawns 2 Servants every 11 s (cap 6).
+- Hornet and Antlion ranged attacks are fired by the script (stinger every 1.5-2.5 s, sand ball every 2-3.5 s).
+- Eye of Cthulhu phase 2: damage 7, movement 0.55.
+- Blue Slime, Green Slime, and King Slime ignore players who carry Royal Gel (tag filter).
+
+### Added
+- Slime Staff: summons a Friendly Slime (`terraria:friendly_slime`, invulnerable, attacks monsters, max 4).
+- Depth Meter: action bar depth readout relative to sea level 63.
+- Royal Gel: pacifies Terraria slimes while carried.
+- Binoculars: hold-to-zoom (`/camera @s fov_set 30`) with Night Vision; needs cheats.
+- Shield of Cthulhu: guard (Resistance III while sneaking and held) and double-tap Jump dash (4 damage + knockback, 1.5 s cooldown).
+- Stinger Bow (3 Sticks + 3 Stingers) fires Stinger Arrows; new `terraria:stinger_arrow_projectile`.
+- Poison Dart (1 Stinger to 4): thrown projectile, 2 damage + Poison 3 s; new `terraria:poison_dart_projectile`.
+- Goggles (2 Lens) and Sunglasses (2 Black Lenses): vanity helmets with attachables.
+- Asphalt block (1 Stone + 1 Gel): Speed II while standing on it.
+- Demonite armor set (helmet, chestplate, leggings, boots) and Demonite Sword, with attachables and recipes.
+- New icons from Terraria sprites: Goggles, Sunglasses, Poison Dart, Wooden Bow, Shadow Helmet/Scalemail/Greaves, Light's Bane (32x32 icon), custom boots icon.
+- `tools/gen_armor.py`, `tools/gen_block.py`; `tools/gen_projectiles.py` now builds 4 projectiles; `tools/gen_items.py` supports 32x32 icons.
+- Validation: block checks, attachable checks, custom component registration, shooter ammo and projectile references.
+
 ## [1.0.0] - 2026-12-30
 
 First release: 8 regular mobs, 2 bosses, 1 minion, 2 projectiles, 17 items.

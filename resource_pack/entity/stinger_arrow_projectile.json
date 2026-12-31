@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:stinger_arrow_projectile",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/stinger_arrow_projectile"
+      },
+      "geometry": {
+        "default": "geometry.stinger_arrow_projectile"
+      },
+      "render_controllers": [
+        "controller.render.stinger_arrow_projectile"
+      ]
+    }
+  }
+}

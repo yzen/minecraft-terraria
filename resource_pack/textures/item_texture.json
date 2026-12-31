@@ -5,6 +5,9 @@
     "gel": {
       "textures": "textures/items/gel"
     },
+    "demonite_boots": {
+      "textures": "textures/items/demonite_boots"
+    },
     "lens": {
       "textures": "textures/items/lens"
     },
@@ -52,6 +55,30 @@
     },
     "stinger_arrow": {
       "textures": "textures/items/stinger_arrow"
+    },
+    "goggles": {
+      "textures": "textures/items/goggles"
+    },
+    "sunglasses": {
+      "textures": "textures/items/sunglasses"
+    },
+    "poison_dart": {
+      "textures": "textures/items/poison_dart"
+    },
+    "stinger_bow": {
+      "textures": "textures/items/stinger_bow"
+    },
+    "demonite_helmet": {
+      "textures": "textures/items/demonite_helmet"
+    },
+    "demonite_chestplate": {
+      "textures": "textures/items/demonite_chestplate"
+    },
+    "demonite_leggings": {
+      "textures": "textures/items/demonite_leggings"
+    },
+    "demonite_sword": {
+      "textures": "textures/items/demonite_sword"
     }
   }
 }

@@ -24,12 +24,13 @@ white eyeball with a blue iris (phase 1) and the same eye with a wide toothy mou
 
 - **Boss bar**: `Eye of Cthulhu`, 0–200 HP, HUD range 55. The bar shows the shared 200 HP pool
   across both phases.
-- **Summon Servants of Cthulhu**: every 11 s when a player is within 14 blocks, spawns 2
-  servants (cap 4 nearby).
+- **Summon Servants of Cthulhu** (script): every 11 s when a player is within 14 blocks, spawns 2
+  servants (cap 6 nearby).
 - **Phase 2 (script)**: when health crosses 100 HP, the pack script triggers
   `terraria:phase_two`. The render controller swaps to the phase 2 texture (open fanged mouth),
-  damage rises to 7, and movement speed rises from 0.36 to 0.42.
-- **Hover chase**: hover navigation + melee attack with target tracking.
+  damage rises to 7, and movement speed rises from 0.45 to 0.55.
+- **Chase**: Vex-style flight (`physics` without gravity or collision + `behavior.charge_attack`).
+  The eye homes at the player and deals contact damage.
 
 ## Drops
 

@@ -1,0 +1,21 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "terraria:poison_dart"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "terraria:stinger",
+        "count": 1
+      }
+    ],
+    "result": {
+      "item": "terraria:poison_dart",
+      "count": 4
+    }
+  }
+}

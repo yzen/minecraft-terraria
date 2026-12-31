@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.0",
+  "format_version": "1.26.0",
   "minecraft:entity": {
     "description": {
       "identifier": "terraria:blue_slime",
@@ -10,39 +10,80 @@
     "component_groups": {
       "terraria:calm": {
         "minecraft:movement.jump": {
-          "jump_delay": [0.5, 1.5]
+          "jump_delay": [
+            0.5,
+            1.5
+          ]
         }
       },
       "terraria:aggressive": {
         "minecraft:movement.jump": {
-          "jump_delay": [0.16, 0.5]
+          "jump_delay": [
+            0.16,
+            0.5
+          ]
         }
       }
     },
     "components": {
       "minecraft:type_family": {
-        "family": ["blue_slime", "slime", "monster", "mob"]
+        "family": [
+          "blue_slime",
+          "slime",
+          "monster",
+          "mob"
+        ]
       },
-      "minecraft:health": { "value": 8, "max": 8 },
-      "minecraft:attack": { "damage": 2 },
+      "minecraft:health": {
+        "value": 8,
+        "max": 8
+      },
+      "minecraft:attack": {
+        "damage": 2
+      },
       "minecraft:area_attack": {
         "cause": "entity_attack",
         "damage_cooldown": 0.5,
         "damage_per_tick": 2,
         "damage_range": 0.2,
         "entity_filter": {
-          "test": "is_family",
-          "subject": "other",
-          "value": "player"
+          "all_of": [
+            {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
+            {
+              "test": "has_tag",
+              "subject": "other",
+              "operator": "!=",
+              "value": "royal_gel"
+            }
+          ]
         }
       },
-      "minecraft:movement": { "value": 0.3 },
-      "minecraft:movement.jump": { "jump_delay": [0.5, 1.5] },
+      "minecraft:movement": {
+        "value": 0.3
+      },
+      "minecraft:movement.jump": {
+        "jump_delay": [
+          0.5,
+          1.5
+        ]
+      },
       "minecraft:jump.static": {},
-      "minecraft:scale": { "value": 1.0 },
-      "minecraft:collision_box": { "width": 0.7, "height": 0.7 },
+      "minecraft:scale": {
+        "value": 1.0
+      },
+      "minecraft:collision_box": {
+        "width": 0.7,
+        "height": 0.7
+      },
       "minecraft:physics": {},
-      "minecraft:pushable": { "is_pushable": true, "is_pushable_by_piston": true },
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
       "minecraft:can_climb": {},
       "minecraft:navigation.walk": {
         "can_path_over_water": true,
@@ -51,12 +92,25 @@
         "can_pass_doors": true,
         "can_open_doors": false
       },
-      "minecraft:breathable": { "suffocate_time": 0, "total_supply": 15 },
-      "minecraft:nameable": { "always_show": true, "allow_name_tag_renaming": true },
-      "minecraft:loot": { "table": "loot_tables/entities/blue_slime.json" },
-      "minecraft:experience_reward": { "on_death": "query.last_hit_by_player ? 4 : 0" },
+      "minecraft:breathable": {
+        "suffocate_time": 0,
+        "total_supply": 15
+      },
+      "minecraft:nameable": {
+        "always_show": true,
+        "allow_name_tag_renaming": true
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/blue_slime.json"
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 4 : 0"
+      },
       "minecraft:despawn": {
-        "despawn_from_distance": { "min_distance": 54, "max_distance": 64 }
+        "despawn_from_distance": {
+          "min_distance": 54,
+          "max_distance": 64
+        }
       },
       "minecraft:ambient_sound_interval": {
         "event_name": "ambient",
@@ -72,33 +126,75 @@
         "event": "terraria:become_calm",
         "target": "self"
       },
-      "minecraft:behavior.slime_float": { "priority": 1 },
+      "minecraft:behavior.slime_float": {
+        "priority": 1
+      },
       "minecraft:behavior.nearest_attackable_target": {
         "priority": 2,
         "must_see": true,
         "reselect_targets": true,
         "entity_types": [
           {
-            "filters": { "test": "is_family", "subject": "other", "value": "player" },
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "has_tag",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "royal_gel"
+                }
+              ]
+            },
             "max_dist": 16
           }
         ]
       },
-      "minecraft:behavior.slime_attack": { "priority": 3 },
-      "minecraft:behavior.slime_random_direction": { "priority": 4 },
-      "minecraft:behavior.slime_keep_on_jumping": { "priority": 5 }
+      "minecraft:behavior.slime_attack": {
+        "priority": 3
+      },
+      "minecraft:behavior.slime_random_direction": {
+        "priority": 4
+      },
+      "minecraft:behavior.slime_keep_on_jumping": {
+        "priority": 5
+      }
     },
     "events": {
       "terraria:become_aggressive": {
-        "add": { "component_groups": ["terraria:aggressive"] },
-        "remove": { "component_groups": ["terraria:calm"] }
+        "add": {
+          "component_groups": [
+            "terraria:aggressive"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "terraria:calm"
+          ]
+        }
       },
       "terraria:become_calm": {
-        "add": { "component_groups": ["terraria:calm"] },
-        "remove": { "component_groups": ["terraria:aggressive"] }
+        "add": {
+          "component_groups": [
+            "terraria:calm"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "terraria:aggressive"
+          ]
+        }
       },
       "minecraft:entity_spawned": {
-        "add": { "component_groups": ["terraria:calm"] }
+        "add": {
+          "component_groups": [
+            "terraria:calm"
+          ]
+        }
       }
     }
   }

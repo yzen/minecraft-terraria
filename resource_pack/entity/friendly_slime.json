@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "terraria:friendly_slime",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/blue_slime"
+      },
+      "geometry": {
+        "default": "geometry.blue_slime"
+      },
+      "render_controllers": [
+        "controller.render.blue_slime"
+      ],
+      "animations": {
+        "squash": "animation.blue_slime.squash"
+      },
+      "scripts": {
+        "animate": [
+          "squash"
+        ]
+      }
+    }
+  }
+}

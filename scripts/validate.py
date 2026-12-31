@@ -586,11 +586,118 @@ def check_items(lang: dict[str, str]) -> None:
         tex_path = check_texture(texture_ref, f"item {ident} icon {icon_key!r}")
         if tex_path:
             width, height, pixels = read_png(tex_path)
-            if (width, height) != (16, 16):
-                err(f"item {ident} icon {icon_key!r}: icon texture must be 16x16, got {width}x{height}")
+            if width != height or width not in (16, 32):
+                err(f"item {ident} icon {icon_key!r}: icon texture must be 16x16 or 32x32, got {width}x{height}")
             if pixels is not None and not any(p[3] > 0 for p in pixels):
                 err(f"item {ident} icon {icon_key!r}: icon texture is fully transparent")
+
+        # Custom components referenced by items must be registered in the behavior script.
+        for component in list_of(comps.get("minecraft:custom_components")):
+            if component not in script_components():
+                err(f"item {ident}: custom component {component!r} is not registered in behavior_pack/scripts")
+        # Shooter ammunition and projectile entities must exist.
+        for ammo in list_of(dict_of(comps.get("minecraft:shooter")).get("ammunition")):
+            ammo_item = dict_of(ammo).get("item")
+            if isinstance(ammo_item, str) and ammo_item.startswith(f"{NS}:") and ammo_item not in custom_item_ids():
+                err(f"item {ident}: shooter ammunition {ammo_item} is not a defined item")
+        projectile_ref = dict_of(comps.get("minecraft:projectile")).get("projectile_entity")
+        if isinstance(projectile_ref, str) and projectile_ref.startswith(f"{NS}:") and projectile_ref not in entity_ids():
+            err(f"item {ident}: projectile entity {projectile_ref} is not defined")
     print(f"Checked {count} items")
+
+
+def script_components() -> set[str]:
+    """Custom item component names registered in behavior_pack/scripts/*.js."""
+    names: set[str] = set()
+    folder = BP / "scripts"
+    if folder.is_dir():
+        for path in folder.glob("*.js"):
+            text = path.read_text(encoding="utf-8")
+            names.update(re.findall(r'registerCustomComponent\(\s*["\']([^"\']+)["\']', text))
+    return names
+
+
+def block_ids() -> set[str]:
+    ids: set[str] = set()
+    folder = BP / "blocks"
+    if not folder.is_dir():
+        return ids
+    for path in sorted(folder.glob("*.json")):
+        data = dict_of(load_json(path))
+        block = dict_of(data.get("minecraft:block"))
+        ident = dict_of(block.get("description")).get("identifier")
+        if ident:
+            ids.add(ident)
+    return ids
+
+
+def check_blocks(lang: dict[str, str]) -> None:
+    folder = BP / "blocks"
+    if not folder.is_dir():
+        print("Checked 0 blocks")
+        return
+    terrain = dict_of(dict_of(load_json(RP / "textures" / "terrain_texture.json")).get("texture_data"))
+    client_blocks = dict_of(load_json(RP / "blocks.json"))
+    count = 0
+    for path in sorted(folder.glob("*.json")):
+        data = dict_of(load_json(path))
+        block = dict_of(data.get("minecraft:block"))
+        desc = dict_of(block.get("description"))
+        comps = dict_of(block.get("components"))
+        ident = desc.get("identifier")
+        if not ident:
+            err(f"{rel(path)}: minecraft:block.description.identifier is missing")
+            continue
+        count += 1
+        if f"tile.{ident}.name" not in lang:
+            err(f"missing lang entry: tile.{ident}.name")
+        if ident not in client_blocks:
+            err(f"resource_pack/blocks.json: missing client entry for {ident}")
+        for mat_name, instance in dict_of(comps.get("minecraft:material_instances")).items():
+            texture_key = dict_of(instance).get("texture")
+            if not isinstance(texture_key, str):
+                err(f"{rel(path)}: material instance {mat_name!r} has no texture")
+                continue
+            texture_ref = dict_of(terrain.get(texture_key)).get("textures")
+            if not isinstance(texture_ref, str):
+                err(f"{rel(path)}: texture {texture_key!r} is not registered in terrain_texture.json")
+            elif not (RP / f"{texture_ref}.png").is_file():
+                err(f"{rel(path)}: block texture not found: {texture_ref!r}")
+        loot = comps.get("minecraft:loot")
+        if isinstance(loot, str):
+            if not (BP / loot).is_file():
+                err(f"{rel(path)}: block loot table not found: {loot}")
+            else:
+                table = dict_of(load_json(BP / loot))
+                for pool in list_of(table.get("pools")):
+                    for entry in list_of(dict_of(pool).get("entries")):
+                        name = dict_of(entry).get("name")
+                        if isinstance(name, str) and name.startswith(f"{NS}:") and name not in (custom_item_ids() | block_ids()):
+                            err(f"{loot}: unknown custom item {name}")
+    print(f"Checked {count} blocks")
+
+
+def check_attachables() -> None:
+    folder = RP / "attachables"
+    if not folder.is_dir():
+        return
+    count = 0
+    for path in sorted(folder.glob("*.json")):
+        data = dict_of(load_json(path))
+        desc = dict_of(dict_of(data.get("minecraft:attachable")).get("description"))
+        ident = desc.get("identifier")
+        if not ident:
+            err(f"{rel(path)}: description.identifier is missing")
+            continue
+        count += 1
+        for texture_ref in dict_of(desc.get("textures")).values():
+            if texture_ref == "textures/misc/enchanted_actor_glint" or texture_ref == "textures/misc/enchanted_item_glint":
+                continue
+            if not (RP / f"{texture_ref}.png").is_file():
+                err(f"{rel(path)}: attachable texture not found: {texture_ref!r}")
+        if not list_of(desc.get("render_controllers")):
+            err(f"{rel(path)}: render_controllers is missing")
+    print(f"Checked {count} attachables")
 
 
 def check_references() -> None:
@@ -677,8 +784,9 @@ def check_references() -> None:
                     refs.append(val.get("item"))
             for output in list_of(body.get("output")):
                 refs.append(dict_of(output).get("item"))
+            known = items | block_ids()
             for ref in refs:
-                if isinstance(ref, str) and ref.startswith(f"{NS}:") and ref not in items:
+                if isinstance(ref, str) and ref.startswith(f"{NS}:") and ref not in known:
                     err(f"{rel(path)}: unknown custom item {ref}")
 
     # Sounds must point at known entities.
@@ -721,6 +829,8 @@ def main() -> int:
     check_entities(lang, geometries)
     check_animations(geometries)
     check_items(lang)
+    check_blocks(lang)
+    check_attachables()
     check_references()
     check_scripts(manifests)
 

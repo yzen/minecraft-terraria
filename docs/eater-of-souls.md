@@ -43,6 +43,7 @@ Spawns at least 24 blocks from the player.
   Pixels outside the sprite silhouette are transparent.
 - Material: `entity_alphatest` (cutout).
 - Animations: `bob` (hover sway) and `lunge` (active with `query.has_target`).
+- Movement: Vex-style flight (`physics` without gravity or collision + `behavior.charge_attack`).
 - Sounds: vanilla spider sounds at low pitch.
 
 ## Commands
