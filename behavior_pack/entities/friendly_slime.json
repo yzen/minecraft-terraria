@@ -102,6 +102,27 @@
       },
       "minecraft:behavior.slime_keep_on_jumping": {
         "priority": 5
+      },
+      "minecraft:area_attack": {
+        "cause": "entity_attack",
+        "damage_cooldown": 0.5,
+        "damage_per_tick": 3,
+        "damage_range": 0.35,
+        "entity_filter": {
+          "all_of": [
+            {
+              "test": "is_family",
+              "subject": "other",
+              "value": "monster"
+            },
+            {
+              "test": "is_family",
+              "subject": "other",
+              "operator": "!=",
+              "value": "friendly_slime"
+            }
+          ]
+        }
       }
     }
   }

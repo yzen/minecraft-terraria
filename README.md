@@ -14,6 +14,7 @@ Built for iOS (Bedrock Edition) and all other Bedrock platforms, Minecraft Bedro
   - New: Goggles, Sunglasses, Poison Darts, Stinger Bow + Stinger Arrows, Asphalt block, Demonite armor set + Demonite Sword.
 - **v1.2.0**: 3D box models replace the flat cutout slabs for Eater of Souls, Crimera, Antlion, and Eye of Cthulhu; two new Overworld biomes: Corruption (`terraria:corruption`) for Eater of Souls and Crimson (`terraria:crimson`) for Crimera. See [docs/biomes.md](docs/biomes.md) and [PLAN-v1.1.md](PLAN-v1.1.md).
 - **v1.3.0** (second test feedback): flyer flight, targeting, and contact damage moved to the script with block collision checks (no wall phasing, attacks on sight). Antlion is stationary and shoots. Stinger Bow fires Stinger Arrows first, Poison Darts as fallback (script-driven). Friendly Slime attacks monsters only. King Slime ignores Royal Gel. Script loops split and guarded per subsystem. See [PLAN-v1.3.md](PLAN-v1.3.md).
+- **v1.4.0** (third test feedback): projectiles are summonable so Hornet, Antlion, and Stinger Bow shots spawn through the script. Stinger Bow fires on tap / right-click (custom component + itemUse). Friendly Slime deals 3 contact damage to monsters (script + `area_attack`). Antlion walks again and shoots. Eye of Cthulhu flies through blocks and despawns at dawn (time 0–1000) with its Servants. See [PLAN-v1.4.md](PLAN-v1.4.md).
 
 See [PLAN.md](PLAN.md) for the v1.0 roadmap and [docs/art-style.md](docs/art-style.md) for the visual style.
 
@@ -28,7 +29,7 @@ See [PLAN.md](PLAN.md) for the v1.0 roadmap and [docs/art-style.md](docs/art-sty
 | Eater of Souls | Flyer | Corruption biome (`terraria:corruption`), surface and underground | Rotten Chunk | [docs](docs/eater-of-souls.md) |
 | Crimera | Flyer | Crimson biome (`terraria:crimson`), surface and underground | Vertebra | [docs](docs/crimera.md) |
 | Hornet | Flyer + shooter | Jungle, underground (and surface at night) | Stinger | [docs](docs/hornet.md) |
-| Antlion | Stationary shooter | Desert, on sand (surface and underground) | Antlion Mandible | [docs](docs/antlion.md) |
+| Antlion | Walker + shooter | Desert, on sand (surface and underground) | Antlion Mandible | [docs](docs/antlion.md) |
 | King Slime | Boss | Slime Crown, spawn egg, rare night spawn | Gel, Royal Gel, Slime Staff | [docs](docs/king-slime.md) |
 | Eye of Cthulhu | Boss | Suspicious Looking Eye, spawn egg | Demonite Ore, Binoculars, Shield of Cthulhu | [docs](docs/eye-of-cthulhu.md) |
 
@@ -45,7 +46,7 @@ See [PLAN.md](PLAN.md) for the v1.0 roadmap and [docs/art-style.md](docs/art-sty
 | Antlion Mandible (`terraria:antlion_mandible`) | Antlion | 2 Antlion Mandibles + 2 Sand → 2 Sandstone |
 | Stinger (`terraria:stinger`) | Hornet | 1 Stinger + 1 Stick → 4 Stinger Arrows; 1 Stinger → 4 Poison Darts; 3 Sticks + 3 Stingers → Stinger Bow |
 | Stinger Arrow (`terraria:stinger_arrow`) | Crafted | Ammo for the Stinger Bow (custom arrow projectile, 3 damage) |
-| Stinger Bow (`terraria:stinger_bow`) | 3 Sticks + 3 Stingers | Hold to draw, release to fire. Fires Stinger Arrows first, then Poison Darts (script-driven, needs ammo in inventory) |
+| Stinger Bow (`terraria:stinger_bow`) | 3 Sticks + 3 Stingers | Tap / right-click to fire. Fires Stinger Arrows first, then Poison Darts (needs ammo in inventory, 8-tick cooldown) |
 | Poison Dart (`terraria:poison_dart`) | 1 Stinger → 4 | Tap to throw; 2 damage + Poison 3 s |
 | Suspicious Looking Eye (`terraria:suspicious_looking_eye`) | 6 Lens | Use to summon Eye of Cthulhu |
 | Slime Crown (`terraria:slime_crown`) | 5 Gel + 1 Gold Ingot | Use to summon King Slime |
@@ -109,8 +110,9 @@ python3 scripts/validate.py       # full pack verification
 - Binoculars zoom uses the `/camera @s fov_set` command and needs cheats. Without cheats the item still gives Night Vision while held.
 - Vanilla slimes ignore Royal Gel. Only Blue Slime and Green Slime respect it; King Slime stays hostile.
 - The Corruption and Crimson biomes are custom Overworld biomes (weight 2). They generate only in worlds created AFTER installing the pack version with biomes (v1.2.0+). Existing worlds keep their biome map. Use `/locate biome terraria:corruption` or `/locate biome terraria:crimson` in a fresh world.
-- Flyers never pass through blocks: the script moves them with collision checks. Antlion does not walk.
-- The script writes `[terraria_mobs] script loaded v1.3.0` to the Content Log on world load. Check it to confirm the script is active.
+- Flyers never pass through blocks, except Eye of Cthulhu: the boss flies straight through blocks to reach you, and despawns at dawn (time 0–1000). Antlion walks and shoots.
+- Custom projectiles (`terraria:stinger_projectile`, `sand_ball_projectile`, `stinger_arrow_projectile`, `poison_dart_projectile`) are now summonable so the script can spawn them. `/summon terraria:stinger_projectile` is a quick sanity check.
+- The script writes `[terraria_mobs] script loaded v1.4.0` to the Content Log on world load. Check it to confirm the script is active.
 
 ## License
 

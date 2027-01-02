@@ -23,13 +23,9 @@
       "minecraft:durability": {
         "max_durability": 465
       },
-      "minecraft:use_animation": {
-        "value": "bow"
-      },
-      "minecraft:use_modifiers": {
-        "use_duration": 72000,
-        "movement_modifier": 0.35
-      }
+      "minecraft:custom_components": [
+        "terraria:stinger_bow"
+      ]
     }
   }
 }

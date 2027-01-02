@@ -4,7 +4,7 @@
     "description": {
       "identifier": "terraria:poison_dart_projectile",
       "is_spawnable": false,
-      "is_summonable": false,
+      "is_summonable": true,
       "is_experimental": false
     },
     "components": {

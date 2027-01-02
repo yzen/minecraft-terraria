@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.0] - 2027-01-01
+
+Third device test fix pass (see `PLAN-v1.4.md`).
+
+### Fixed
+- Custom projectiles (`stinger_projectile`, `sand_ball_projectile`, `stinger_arrow_projectile`, `poison_dart_projectile`) now have `is_summonable: true`, so script `spawnEntity` + `projectile.shoot` works. This restores Hornet stinger shots, Antlion sand ball shots, and Stinger Bow projectiles.
+- Stinger Bow fires on tap / right-click through the `terraria:stinger_bow` custom component (plus `itemUse` fallback). The failed hold/release event path and `use_animation` / `use_modifiers` are removed. Speeds: Stinger Arrow 2.5, Poison Dart 2.0; 8-tick cooldown.
+- Friendly Slime deals damage: `minecraft:area_attack` (3 damage, family `monster`) added, plus script contact damage (3 damage, 1.6-block range, 1 s cooldown per target).
+- Antlion walks again (`movement` 0.25, `navigation.walk`, `random_stroll`, look behaviors) and keeps script sand ball shots and contact damage.
+- Eye of Cthulhu flies through blocks (`ignoreBlocks: true`; other flyers keep block collision).
+- Eye of Cthulhu and Servants of Cthulhu despawn at dawn (`world.getTimeOfDay()` in 0–1000).
+
+### Added
+- Script intervals `friendly_slimes` (10 ticks) and `morning` (20 ticks), both guarded. Script load message now reads `script loaded v1.4.0`.
+
 ## [1.3.0] - 2026-12-31
 
 Second device test fix pass (see `PLAN-v1.3.md`).

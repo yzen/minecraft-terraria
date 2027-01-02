@@ -13,7 +13,7 @@
 
 import { world, system, InputButton, ButtonState, EquipmentSlot } from "@minecraft/server";
 
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 
 const IDS = {
   suspiciousEye: "terraria:suspicious_looking_eye",
@@ -67,8 +67,13 @@ const FLYERS = [
   { type: IDS.crimera, radius: 20, step: 0.22, reach: 1.5, damage: 4, aim: 1.0, width: 0.6, height: 0.9, cooldown: 20 },
   { type: IDS.hornet, radius: 24, step: 0.32, reach: 1.5, damage: 4, aim: 1.0, width: 0.7, height: 0.8, cooldown: 20 },
   { type: IDS.servant, radius: 24, step: 0.36, reach: 1.1, damage: 2, aim: 0.8, width: 0.45, height: 0.5, cooldown: 20 },
-  { type: IDS.eyeOfCthulhu, radius: 40, step: 0.26, reach: 2.4, damage: 5, phaseTwoDamage: 7, aim: 1.4, width: 1.6, height: 1.9, cooldown: 20 },
+  { type: IDS.eyeOfCthulhu, radius: 40, step: 0.26, reach: 2.4, damage: 5, phaseTwoDamage: 7, aim: 1.4, width: 1.6, height: 1.9, cooldown: 20, ignoreBlocks: true },
 ];
+
+// Eye of Cthulhu flees at dawn (about 6:00-7:00 AM: time 0..1000).
+const MORNING_START = 0;
+const MORNING_END = 1000;
+const MORNING_DESPAWN = [IDS.eyeOfCthulhu, IDS.servant];
 
 const SHOOTERS = [
   { type: IDS.hornet, projectile: IDS.stingerProjectile, minRange: 2.0, maxRange: 14.0, cooldownMin: 30, cooldownMax: 50, speed: 1.8, aimHeight: 1.1, yOffset: 0.5, forward: 1.0, lift: 0.02, contactDamage: 0 },
@@ -332,26 +337,26 @@ function throwPoisonDart(player, itemStack) {
   }
 }
 
-// Stinger Bow: fires Stinger Arrows first, Poison Darts as fallback.
-function fireStingerBow(player, useDuration) {
+// Stinger Bow: fired by tap / right-click (custom component + itemUse fallback).
+// Fires Stinger Arrows first, Poison Darts as fallback.
+function fireStingerBow(player) {
   if (!player) {
     return;
   }
   const now = system.currentTick;
   const last = lastBowTick.get(player.id);
-  if (last !== undefined && now - last < 5) {
+  if (last !== undefined && now - last < 8) {
     return;
   }
   lastBowTick.set(player.id, now);
 
-  const charge = Math.max(0.3, Math.min(1, (Number(useDuration) || 0) / 24));
   let ammo = IDS.stingerArrow;
   let projectile = IDS.stingerArrowProjectile;
-  let speed = 1.4 + 1.4 * charge;
+  let speed = 2.5;
   if (!hasItem(player, ammo)) {
     ammo = IDS.poisonDart;
     projectile = IDS.poisonDartProjectile;
-    speed = 1.1 + 1.2 * charge;
+    speed = 2.0;
     if (!hasItem(player, ammo)) {
       player.onScreenDisplay.setActionBar("§cStinger Bow needs Stinger Arrows or Poison Darts");
       return;
@@ -644,6 +649,15 @@ function canOccupy(dimension, pos, width, height) {
 
 function tryMoveFlyer(dimension, entity, config, dir, step, aim) {
   const base = entity.location;
+  if (config.ignoreBlocks) {
+    // Boss only (Eye of Cthulhu): flies straight through blocks toward the player.
+    try {
+      entity.teleport({ x: base.x + dir.x * step, y: base.y + dir.y * step, z: base.z + dir.z * step }, { facingLocation: aim });
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
   const candidates = [
     { x: base.x + dir.x * step, y: base.y + dir.y * step, z: base.z + dir.z * step },
     { x: base.x, y: base.y + Math.max(0.25, step * 1.3), z: base.z },
@@ -732,6 +746,89 @@ function tickFlyers(now) {
 }
 
 // ---------------------------------------------------------------------------
+// Interval task: Friendly Slime contact damage (10 ticks)
+// ---------------------------------------------------------------------------
+
+function tickFriendlySlimes(now) {
+  for (const dimensionId of DIMENSIONS) {
+    let dimension;
+    try {
+      dimension = world.getDimension(dimensionId);
+    } catch (error) {
+      continue;
+    }
+    let slimes;
+    try {
+      slimes = dimension.getEntities({ type: IDS.friendlySlime });
+    } catch (error) {
+      warnOnce("friendly_query", error);
+      continue;
+    }
+    for (const slime of slimes) {
+      try {
+        const targets = dimension.getEntities({ location: slime.location, maxDistance: 1.6, families: ["monster"] });
+        for (const target of targets) {
+          if (!target || target.typeId === IDS.friendlySlime) {
+            continue;
+          }
+          const key = slime.id + "|" + target.id;
+          const nextHit = nextContactTick.get(key);
+          if (nextHit !== undefined && now < nextHit) {
+            continue;
+          }
+          nextContactTick.set(key, now + 20);
+          target.applyDamage(3, { cause: "entityAttack", damagingEntity: slime });
+        }
+      } catch (error) {
+        warnOnce("friendly_damage", error);
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Interval task: Eye of Cthulhu and Servants despawn in the morning (20 ticks)
+// ---------------------------------------------------------------------------
+
+function tickMorning() {
+  let time;
+  try {
+    time = world.getTimeOfDay();
+  } catch (error) {
+    return;
+  }
+  if (time < MORNING_START || time > MORNING_END) {
+    return;
+  }
+  for (const dimensionId of DIMENSIONS) {
+    let dimension;
+    try {
+      dimension = world.getDimension(dimensionId);
+    } catch (error) {
+      continue;
+    }
+    for (const typeId of MORNING_DESPAWN) {
+      let entities;
+      try {
+        entities = dimension.getEntities({ type: typeId });
+      } catch (error) {
+        continue;
+      }
+      for (const entity of entities) {
+        try {
+          if (typeId === IDS.eyeOfCthulhu) {
+            dimension.playSound("mob.phantom.death", entity.location, { volume: 1.0, pitch: 0.5 });
+          }
+          entity.remove();
+        } catch (error) {
+          warnOnce("morning_despawn", error);
+        }
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Interval task: Shield dash hit detection (2 ticks)
 // ---------------------------------------------------------------------------
 
@@ -811,6 +908,8 @@ startLoop("players", 10, tickPlayers);
 startLoop("boss_minions", 20, tickBossMinions);
 startLoop("shooters", 10, tickShooters);
 startLoop("flyers", 2, tickFlyers);
+startLoop("friendly_slimes", 10, tickFriendlySlimes);
+startLoop("morning", 20, tickMorning);
 startLoop("dashes", 2, tickDashes);
 
 listen("startup", () => {
@@ -835,6 +934,11 @@ listen("startup", () => {
         throwPoisonDart(useEvent.source, useEvent.itemStack);
       },
     });
+    registry.registerCustomComponent("terraria:stinger_bow", {
+      onUse(useEvent) {
+        fireStingerBow(useEvent.source);
+      },
+    });
   });
 });
 
@@ -848,6 +952,8 @@ listen("itemUse", () => {
       useSlimeStaff(event.source, event.itemStack);
     } else if (id === IDS.poisonDart) {
       throwPoisonDart(event.source, event.itemStack);
+    } else if (id === IDS.stingerBow) {
+      fireStingerBow(event.source);
     }
   });
 });
@@ -864,9 +970,6 @@ listen("itemReleaseUse", () => {
   world.afterEvents.itemReleaseUse.subscribe((event) => {
     if (event.source) {
       zoomOut(event.source);
-      if (event.itemStack && event.itemStack.typeId === IDS.stingerBow) {
-        fireStingerBow(event.source, event.useDuration);
-      }
     }
   });
 });
@@ -874,9 +977,6 @@ listen("itemStopUse", () => {
   world.afterEvents.itemStopUse.subscribe((event) => {
     if (event.source) {
       zoomOut(event.source);
-      if (event.itemStack && event.itemStack.typeId === IDS.stingerBow) {
-        fireStingerBow(event.source, event.useDuration);
-      }
     }
   });
 });

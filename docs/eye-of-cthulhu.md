@@ -29,9 +29,12 @@ white eyeball with a blue iris (phase 1) and the same eye with a wide toothy mou
 - **Phase 2 (script)**: when health crosses 100 HP, the pack script triggers
   `terraria:phase_two`. The render controller swaps to the phase 2 texture (open fanged mouth),
   and contact damage rises to 7.
-- **Chase and contact damage (script)**: flies toward the nearest player within 40 blocks with
-  block collision checks (no wall phasing). Contact damage 5 in phase 1 and 7 in phase 2, with a
-  1 s cooldown.
+- **Chase and contact damage (script)**: flies toward the nearest player within 40 blocks and
+  passes straight through blocks (boss only; other flyers still collide with blocks). Contact
+  damage 5 in phase 1 and 7 in phase 2, with a 1 s cooldown.
+- **Morning despawn (script)**: at dawn (Minecraft time 0–1000, about 6:00–7:00 AM) Eye of Cthulhu
+  and its Servants of Cthulhu vanish with a phantom death sound. Summon it at night or in the
+  evening; a boss summoned during the day stays until the next dawn.
 
 ## Drops
 
